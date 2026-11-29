@@ -25,4 +25,5 @@
 • storing elements in localStorage (localStorage it's methods and JSON's stringify and parse methods)
 • useNavigate hook for navigate in button
 • understand z-index in Transactions page if added (noted in the page) and other pages like income and expense
-•
+• event.preventDefault() 
+• understand position: static, relative, absolute, fixed , sticky (Login , SignUp pages (positions are randomly given) and some other pages like income,etc)

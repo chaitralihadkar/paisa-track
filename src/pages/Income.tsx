@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import AddIncome from "../components/AddIncome";
 import UpdateIncome from "../components/UpdateIncome";
 
-const Income = () => {
+const Income = (props) => {
 
   const navigate = useNavigate();
 

@@ -1,46 +1,145 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { v4 as uuidv4 } from "uuid";
-
-// const userCredentials = [];  //bad practice, tip:use useState hook bcoz you are using react
+import SignUpSuccess from "../components/SignUpSuccess";
 
 const SignUp = () => {
+
   const [userName, setUserName] = useState<string>("");
   const [userEmail, setUserEmail] = useState<string>("");
   const [userPassword, setUserPassword] = useState<string>("");
   const [confirmUserPassword, setConfirmUserPassword] = useState<string>("");
-  const [userCredentials, setUserCredentials] = useState<any>([]);
+
+  const [emptyInputFieldsMessage, setEmptyInputFieldMessage] =
+    useState<string>("");
+  const [anyEmptyInputFields, setAnyEmptyInputFields] =
+    useState<boolean>(false);
+
+  const [errorMessage, setErrorMessage] = useState<string>("");
+  const [enteredInvalidCredentials, setEnteredInvalidCredentials] =
+    useState<boolean>(false);
+
+  const [isSignUp, setIsSignUp] = useState<boolean>(false);
+
+  const [userCredentials, setUserCredentials] = useState<any[]>(() => {
+    return JSON.parse(localStorage.getItem("userCredentials") || "[]");
+  });
 
   const handleUserNameChange = (event: any) => {
     setUserName(event.target.value);
+    setAnyEmptyInputFields(false);
+    setEnteredInvalidCredentials(false);
   };
 
   const handleUserEmailChange = (event: any) => {
     setUserEmail(event.target.value);
+    setAnyEmptyInputFields(false);
+    setEnteredInvalidCredentials(false);
   };
 
   const handleUserPasswordChange = (event: any) => {
     setUserPassword(event.target.value);
+    setAnyEmptyInputFields(false);
+    setEnteredInvalidCredentials(false);
   };
 
   const handleConfirmUserPasswordChange = (event: any) => {
     setConfirmUserPassword(event.target.value);
+    setAnyEmptyInputFields(false);
+    setEnteredInvalidCredentials(false);
   };
 
   const handleSubmit = () => {
-    userCredentials.push({
-      id: uuidv4(),
-      userName: userName,
-      userEmail: userEmail,
-      userPassword: userPassword,
-      confirmUserPassword: confirmUserPassword,
-    });
+    //If input fields are kept empty
+    if (
+      userName === "" ||
+      userEmail === "" ||
+      userPassword === "" ||
+      confirmUserPassword === ""
+    ) {
+      setAnyEmptyInputFields(true);
+      setEmptyInputFieldMessage("All fields are required");
+    }
+    //if all input fields are provided
+    else {
+      // => check for valid password - Password verification
+      //if userPassword and confirmPassword don't match
+      if (userPassword !== confirmUserPassword) {
+        setEnteredInvalidCredentials(true);
+        setErrorMessage("Passwords do not match");
+      }
+      //if userPassword and confirmPassword match
+      else {
+        //if userPassword is less than 8 characters
+        if (userPassword.length < 8) {
+          setEnteredInvalidCredentials(true);
+          setErrorMessage("Passwords should be at least 8 characters long");
+        }
+        //if userPassword is at least 8 characters long
+        else {
+          // => check for valid email address - Email address verification
+          //userEmail don't contain "@"
+          if (!userEmail.includes("@")) {
+            setEnteredInvalidCredentials(true);
+            setErrorMessage("Your email address must contain an '@' symbol");
+          }
+          //userEmail contains "@"
+          else {
+            //if email includes spaces
+            if (userEmail.includes(" ")) {
+              setEnteredInvalidCredentials(true);
+              setErrorMessage("Spaces are not allowed in an email address");
+            }
+            //if email don't include spaces
+            else {
+              //if userEmail has less than 6 characters
+              if (userEmail.length < 6) {
+                setEnteredInvalidCredentials(true);
+                setErrorMessage(
+                  "Your email address must contain atleast 6 characters",
+                );
+              }
+              //if userEmail contains atleast 6 characters
+              else {
+                // => check for valid username - userName verification
+                //if userName has less than 6 characters
+                if (userName.length < 6) {
+                  setEnteredInvalidCredentials(true);
+                  setErrorMessage(
+                    "Your username must contain atleast 6 characters",
+                  );
+                }
+                //if userName contains atleast 6 characters
+                else {
+                  //valid credentials are provided
+                  const newUserCredential = {
+                    id: uuidv4(),
+                    userName,
+                    userEmail,
+                    userPassword,
+                    confirmUserPassword,
+                  };
 
-    // console.log(userCredentials);
-    localStorage.setItem("userCredentials", JSON.stringify(userCredentials));
+                  const updatedCredentials = [
+                    ...userCredentials,
+                    newUserCredential,
+                  ];
 
-    const getCredentials = localStorage.getItem("userCredentials");
-    console.log(JSON.parse(getCredentials));
+                  setUserCredentials(updatedCredentials);
+
+                  localStorage.setItem(
+                    "userCredentials",
+                    JSON.stringify(updatedCredentials),
+                  );
+
+                  setIsSignUp(true);
+                }
+              }
+            }
+          }
+        }
+      }
+    }
   };
 
   return (
@@ -48,9 +147,18 @@ const SignUp = () => {
       {/* main div containing everything : inner divs */}
       <div className="flex flex-col gap-2 md:gap-3 items-center text-center justify-center border-2 border-blue-900 rounded-2xl bg-blue-50 m-2 py-5">
         <h1 className="text-xl font-bold text-blue-950 px-2 md:text-3xl md:px-4">
-          Create account to track your <span className="uppercase">paisa</span> easily
+          Create a account to track your{" "}
+          <span className="uppercase">paisa</span> easily
         </h1>
         <div className="flex flex-col items-center gap-2">
+          {anyEmptyInputFields && (
+            <div className="w-full flex flex-col">
+              <div className="text-center border-2 border-red-600 bg-red-50 text-red-600 px-2 py-1 mx-2 rounded-sm text-sm">
+                {emptyInputFieldsMessage}
+              </div>
+            </div>
+          )}
+
           <div className="flex flex-col">
             <label className="text-lg md:text-xl" htmlFor="username">
               Username
@@ -113,6 +221,14 @@ const SignUp = () => {
               className="text-center border-2 bg-blue-100 rounded-sm px-2 mx-2 md:text-xl"
             />
           </div>
+
+          {enteredInvalidCredentials && (
+            <div className="w-full flex flex-col mt-2">
+              <div className="text-center border-2 border-red-600 bg-red-50 text-red-600 px-2 py-1 mx-2 rounded-sm text-sm">
+                {errorMessage}
+              </div>
+            </div>
+          )}
         </div>
 
         <button
@@ -128,6 +244,12 @@ const SignUp = () => {
             Login
           </Link>
         </div>
+
+        {isSignUp && (
+          <div className="fixed bg-black/50">
+            <SignUpSuccess/>
+          </div>
+        )}
       </div>
     </div>
   );

@@ -1,36 +1,113 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { v4 as uuidv4 } from "uuid";
-
-// const userCredentials = [];  //bad practice, tip:use useState hook bcoz you are using react
+import LoginSuccess from "../components/LoginSuccess";
 
 const Login = () => {
   const [userEmail, setUserEmail] = useState<string>("");
   const [userPassword, setUserPassword] = useState<string>("");
-  const [userCredentials, setUserCredentials] = useState<any>([]);
+
+  const [errorMessage, setErrorMessage] = useState<string>("");
+  const [enteredInvalidCredentials, setEnteredInvalidCredentials] =
+    useState<boolean>(false);
+
+  const [emptyInputFieldsMessage, setEmptyInputFieldMessage] =
+    useState<string>("");
+  const [anyEmptyInputFields, setAnyEmptyInputFields] =
+    useState<boolean>(false);
+
+  const [isLogin, setIsLogin] = useState<boolean>(false);
 
   const handleUserEmailChange = (event: any) => {
     setUserEmail(event.target.value);
+    setAnyEmptyInputFields(false);
+    setEnteredInvalidCredentials(false);
   };
 
   const handleUserPasswordChange = (event: any) => {
     setUserPassword(event.target.value);
+    setAnyEmptyInputFields(false);
+    setEnteredInvalidCredentials(false);
   };
 
   const handleSubmit = () => {
-    userCredentials.push({
-      id: uuidv4(),
-      userEmail: userEmail,
-      userPassword: userPassword,
-    });
 
-    // console.log(userCredentials);
+    const getUserCredentials = JSON.parse(
+      localStorage.getItem("userCredentials") || "[]",
+    );
 
-    //seting and geting items in localStorage
-    localStorage.setItem("userCredentials", JSON.stringify(userCredentials));
+    //if localStorage is empty (no data in local storage)
+    if (localStorage.length === 0) {
+      setEnteredInvalidCredentials(true);
+      setErrorMessage("Invalid Login Credentials");
+    }
 
-    const getCredentials = localStorage.getItem("userCredentials");
-    console.log(JSON.parse(getCredentials));
+    //if localStorage is not empty
+    else {
+      getUserCredentials.map((userCredentials: any) => {
+        //if there are any empty input fields
+        if (userEmail === "" || userPassword === "") {
+          setAnyEmptyInputFields(true);
+          setEmptyInputFieldMessage("All fields are required");
+        }
+
+        //if all input fields are provided
+        else {
+          // => check for valid email address - Email address verification
+          //userEmail don't contain "@"
+          if (!userEmail.includes("@")) {
+            setEnteredInvalidCredentials(true);
+            setErrorMessage("Your email address must contain an '@' symbol");
+          }
+
+          //userEmail contains "@"
+          else {
+            //if userEmail has less than 6 characters
+            if (userEmail.length < 6) {
+              setEnteredInvalidCredentials(true);
+              setErrorMessage(
+                "Your email address must contain atleast 6 characters",
+              );
+            }
+
+            //if userEmail contains atleast 6 characters
+            else {
+              //if email includes spaces
+              if (userEmail.includes(" ")) {
+                setEnteredInvalidCredentials(true);
+                setErrorMessage("Spaces are not allowed in an email address");
+              }
+
+              //if email don't include spaces
+              else {
+
+                // => check for valid password - Password verification
+                //if password don't contain atleast 8 characters
+                if (userPassword.length < 8) {
+                  setEnteredInvalidCredentials(true);
+                setErrorMessage("Your password must contain atleast 8 characters");
+                } else {
+                  //if password contains atleast 8 characters
+
+                  //if valid credentials (email address and password) are entered, then it will direct to dashboard
+                if (
+                  userEmail === userCredentials.userEmail &&
+                  userPassword === userCredentials.userPassword
+                ) {
+                  setIsLogin(true);
+                  
+                } else {
+                  //if credentials are invalid, it will display error message
+                  setEnteredInvalidCredentials(true);
+                  setErrorMessage("Invalid Login Credentials");
+                }
+                }
+
+              }
+            }
+          }
+        }
+      });
+    }
   };
 
   return (
@@ -41,6 +118,22 @@ const Login = () => {
           Sign in to continue to PaisaTrack
         </h1>
         <div className="flex flex-col items-center gap-2">
+          {anyEmptyInputFields && (
+            <div className="w-full flex flex-col">
+              <div className="text-center border-2 border-red-600 bg-red-50 text-red-600 px-2 py-1 mx-2 rounded-sm text-sm">
+                {emptyInputFieldsMessage}
+              </div>
+            </div>
+          )}
+
+          {enteredInvalidCredentials && (
+            <div className="w-full flex flex-col">
+              <div className="text-center border-2 border-red-600 bg-red-50 text-red-600 px-2 py-1 mx-2 rounded-sm text-sm">
+                {errorMessage}
+              </div>
+            </div>
+          )}
+
           <div className="flex flex-col">
             <label className="text-lg md:text-xl" htmlFor="email">
               Email address
@@ -57,7 +150,6 @@ const Login = () => {
           </div>
 
           <div className="flex flex-col">
-
             {/* add toggle function to hide and unhide password */}
 
             <label className="text-lg md:text-xl" htmlFor="password">
@@ -88,6 +180,12 @@ const Login = () => {
             Sign Up
           </Link>
         </div>
+
+        {isLogin && (
+          <div className="fixed bg-black/50">
+            <LoginSuccess/>
+          </div>
+        )}
       </div>
     </div>
   );

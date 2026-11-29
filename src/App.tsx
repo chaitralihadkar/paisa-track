@@ -7,14 +7,9 @@ import Dashboard from "./pages/Dashboard";
 import Transactions from "./pages/Transactions";
 import Income from "./pages/Income";
 import Expense from "./pages/Expense";
-import AddIncome from "./components/AddIncome";
-import AddExpense from "./components/AddExpense";
 import MyProfile from "./pages/MyProfile";
-import EditProfile from "./components/EditProfile";
 import Profile from "./components/Profile";
 import Reports from "./pages/Reports";
-import PracticeOverlay from "./pages/PracticeOverlay";
-import UpdateExpense from "./components/UpdateExpense";
 
 function App() {
   return (
@@ -28,14 +23,12 @@ function App() {
           <Route path="/login" element={<Login />} />
           <Route path="/sign-up" element={<SignUp />} />
           <Route path="/dashboard" element={<Dashboard />} />
-
           <Route path="/transactions" element={<Transactions/>}/>
-
           <Route path="/income" element={<Income />} />
           <Route path="/expense" element={<Expense />} />
           <Route path="/my-profile" element={<MyProfile />} />
           <Route path="/reports" element={<Reports />} />
-          <Route path="/profile" element={<Profile />} /> 
+          <Route path="/profile" element={<Profile />} />
         </Routes>
       </div> 
     </>

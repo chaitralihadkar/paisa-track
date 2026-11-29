@@ -1,9 +1,50 @@
-import { useNavigate } from "react-router-dom";
+import { useState } from "react";
+import { v4 as uuidv4 } from "uuid";
+import Income from "../pages/Income";
 
 const AddIncome = ({ isAddIncomeOpen, setIsAddIncomeOpen }) => {
 
-  const navigate = useNavigate();
-  
+  const [title, setTitle] = useState<string>("");
+  const [description, setDescription] = useState<string>("");
+  const [amount, setAmount] = useState<number>(); 
+  const [date, setDate] = useState<any>("");//data type of date
+
+  const [userIncomeRecords, setUserIncomeRecords] = useState<any>([])//data type of incomeRecords (array)
+
+  const handleTitleChange = (event: any) => {
+    setTitle(event.target.value);
+  }
+  const handleDescriptionChange = (event: any) => {
+    setDescription(event.target.value);
+  }
+  const handleAmountChange = (event: any) => {
+    setAmount(event.target.value);
+  }
+  const handleDateChange = (event: any) => {
+    setDate(event.target.value);
+  }
+
+  const handleSubmit = () => {
+
+    const newIncomeRecord = {
+      id: uuidv4(),
+      title: title,
+      description: description,
+      amount: amount,
+      date: date,
+    };
+
+    const allIncomeRecords = [...userIncomeRecords];
+
+    allIncomeRecords.push(newIncomeRecord);
+
+    setUserIncomeRecords(allIncomeRecords);
+
+    // console.log(allIncomeRecords)
+
+    console.log(userIncomeRecords);
+  };
+
   return (
     <div className=" w-screen h-screen flex flex-col justify-center items-center">
       {/* main div containing everything : inner divs */}
@@ -22,6 +63,8 @@ const AddIncome = ({ isAddIncomeOpen, setIsAddIncomeOpen }) => {
               id="title"
               placeholder="title/source"
               className="text-center border-2 bg-blue-50 rounded-sm md:text-xl"
+              value={title}
+              onChange={handleTitleChange}
             />
           </div>
 
@@ -35,6 +78,8 @@ const AddIncome = ({ isAddIncomeOpen, setIsAddIncomeOpen }) => {
               id="description"
               placeholder="description"
               className="text-center border-2 bg-blue-50 rounded-sm md:text-xl"
+              value={description}
+              onChange={handleDescriptionChange}
             />
           </div>
 
@@ -48,6 +93,8 @@ const AddIncome = ({ isAddIncomeOpen, setIsAddIncomeOpen }) => {
               id="amount"
               placeholder="amount"
               className="text-center border-2 bg-blue-50 rounded-sm md:text-xl"
+              value={amount}
+              onChange={handleAmountChange}
             />
           </div>
 
@@ -60,12 +107,15 @@ const AddIncome = ({ isAddIncomeOpen, setIsAddIncomeOpen }) => {
               name="date"
               id="date"
               className="w-[216px] sm:w-[252.8px] md:w-[312px] border-2 bg-blue-50 rounded-sm md:text-xl"
+              value={date}
+              onChange={handleDateChange}
             />
           </div>
         </div>
 
         <div className="flex flex-col items-center font-bold text-blue-950">
-          <button className="rounded-xl px-2 bg-blue-900 text-white text-base my-2 md:text-xl border-2 border-black">
+          <button className="rounded-xl px-2 bg-blue-900 text-white text-base my-2 md:text-xl border-2 border-black" onClick={handleSubmit}>
+            
             Add income record
           </button>
 
@@ -85,6 +135,14 @@ const AddIncome = ({ isAddIncomeOpen, setIsAddIncomeOpen }) => {
             className="absolute right-2 top-2 w-4 sm:w-5 md:w-6 lg:w-7 xl:w-8 2xl:w-9 rounded-full"
           />
         </button>
+
+        <div>
+          <ul>
+            {userIncomeRecords.map((record: any, index : number)=>{
+              <li>{record}</li>
+            })}
+          </ul>
+        </div>
       </div>
     </div>
   );
