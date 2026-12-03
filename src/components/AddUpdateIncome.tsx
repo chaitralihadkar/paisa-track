@@ -109,6 +109,8 @@ const AddUpdateIncome = ({
         );
 
         setIsOverlayOpen(!isOverlayOpen);
+
+        // setIsIncomeRecordArrayPresent(true)
       }
     }
   }
@@ -130,7 +132,6 @@ const AddUpdateIncome = ({
         setEmptyInputFieldMessage("Amount must be greater than 0");
         setAnyEmptyInputFields(true);
       } else {
-
         const newEditIncomeRecord = {
           id: selectedIncomeRecord.id,
           title: editTitle,

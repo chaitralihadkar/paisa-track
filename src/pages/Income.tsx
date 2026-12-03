@@ -1,5 +1,6 @@
 import { useState } from "react";
 import AddUpdateIncome from "../components/AddUpdateIncome";
+import NoIncomeRecord from "./NoIncomeRecord";
 
 const Income = () => {
 
@@ -16,27 +17,6 @@ const Income = () => {
     setIsAddClicked(true);
     setIsOverlayOpen(!isOverlayOpen);
     
-
-    // const newIncomeRecord = {
-    //   id: uuidv4(),
-    //   title: title,
-    //   // description: allUserIncomeRecords.description,
-    //   // amount: allUserIncomeRecords.amount,
-    //   // date: allUserIncomeRecords.date,
-
-      
-    // };
-
-    // console.log(allUserIncomeRecords[0].title);
-    // const updatedIncomeRecords = [...allUserIncomeRecords];
-
-    // updatedIncomeRecords.push(newIncomeRecord);
-    
-    // setAllUserIncomeRecords(updatedIncomeRecords);
-
-    // localStorage.setItem(
-    //   "allUserIncomeRecords", JSON.stringify(updatedIncomeRecords),
-    // );
   }
 
   const handleUpdateButton = (index: number) => {
@@ -51,8 +31,6 @@ const Income = () => {
       date: allUserIncomeRecords[index].date,
     }
 
-    // const updatedSelectedItem = {...selectedItem, newSelectedItem}
-
     setSelectedIncomeRecord(selectedItem);
   }
 
@@ -66,20 +44,23 @@ const Income = () => {
       if(incomeRecord.id == selectedId){
         allUserIncomeRecords.splice(index, 1);
       }
-      // console.log(incomeRecord.id)
     })
 
     const updatedIncomeRecords = [...allUserIncomeRecords]
     setAllUserIncomeRecords(updatedIncomeRecords);
-    console.log("array after filter",updatedIncomeRecords);
 
     localStorage.setItem("allUserIncomeRecords", JSON.stringify(allUserIncomeRecords))
     
   }
 
   return (
+
     <div className="h-screen px-2 py-2 md:px-4 md:py-4 xl:px-6 xl:py-6 2xl:px-8 2xl:py-8">
-      <div className="flex flex-col text-sm sm:text-base md:text-lg lg:text-xl xl:text-2xl 2xl:text-3xl gap-2 sm:gap-3 md:gap-4 lg:gap-5 xl:gap-6 2xl:gap-7 items-center">
+
+      {allUserIncomeRecords.length === 0  ? (
+        <NoIncomeRecord allUserIncomeRecords= {allUserIncomeRecords} setAllUserIncomeRecords={setAllUserIncomeRecords}/>
+      ) : (
+        <div className="flex flex-col text-sm sm:text-base md:text-lg lg:text-xl xl:text-2xl 2xl:text-3xl gap-2 sm:gap-3 md:gap-4 lg:gap-5 xl:gap-6 2xl:gap-7 items-center">
         {/* All income records */}
         <div className="flex justify-between items-end font-bold text-blue-950 w-full">
           <h2 className="text-sm sm:text-xl">All Income Records</h2>
@@ -129,7 +110,6 @@ const Income = () => {
               </td>
               </tr>
               )
-              
             })
             }
           </tbody>
@@ -144,6 +124,7 @@ const Income = () => {
             Add Income Record
           </button>
       </div>
+      )}
 
       {isOverlayOpen && (
         <div className="fixed bg-black/50 top-0 right-0 left-0 bottom-0">

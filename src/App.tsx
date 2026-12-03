@@ -14,8 +14,6 @@ import Reports from "./pages/Reports";
 function App() {
   return (
     <>
-    
-    {/* bg-blue-100 */}
       <div className="bg-blue-100 ">
         <Routes>
           <Route path="/" element={<Home />} />
