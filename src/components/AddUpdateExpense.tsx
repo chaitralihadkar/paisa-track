@@ -85,29 +85,39 @@ const AddUpdateExpense = ({
     }
     //if all input fields are provided
     else {
+      //check if amount is less than or equal to 0, and show error
       if (amount <= 0) {
         setEmptyInputFieldMessage("Amount must be greater than 0");
         setAnyEmptyInputFields(true);
-      } else {
+      } 
+      //FINALLY => when valid expense record data are provided
+      else {
+        //New User Expense Record : new expense record data entered by user
         const newExpenseRecord = {
           id: uuidv4(),
+          category: "Expense",
           title: title,
           description: description,
           amount: amount,
           date: date,
         };
 
+        //copies existing expense records from allUserExpenseRecords and stores it in updatedExpenseRecords
         const updatedExpenseRecords = [...allUserExpenseRecords];
 
+        //add new expense record entered by user (newExpenseRecord) at end of updatedExpenseRecords
         updatedExpenseRecords.push(newExpenseRecord);
 
+        //updates react state using setAllUserExpenseRecords so UI can re-render updated expense record (updatedExpenseRecords)
         setAllUserExpenseRecords(updatedExpenseRecords);
 
+        //stringifies and saves updated array (updatedExpenseRecords) permanently in browser's localStorage key named "allUserExpenseRecords" until removed
         localStorage.setItem(
           "allUserExpenseRecords",
           JSON.stringify(updatedExpenseRecords),
         );
 
+        //setIsOverlayOpen is false to close AddUpdateIncome component
         setIsOverlayOpen(!isOverlayOpen);
       }
     }
@@ -126,12 +136,16 @@ const AddUpdateExpense = ({
     }
     //if all input fields are provided
     else {
+      //if edited amount is less than equal to 0
       if (editAmount <= 0) {
         setEmptyInputFieldMessage("Amount must be greater than 0");
         setAnyEmptyInputFields(true);
-      } else {
+      } 
+      //if edited amount is valid (more than 0)
+      else {
         const newEditExpenseRecord = {
           id: selectedExpenseRecord.id,
+          category: "Expense",
           title: editTitle,
           description: editDescription,
           amount: editAmount,
@@ -144,15 +158,19 @@ const AddUpdateExpense = ({
           }
         });
 
+        //copies existing expense records from allUserExpenseRecords and stores it in updatedExpenseRecords
         const updatedExpenseRecords = [...allUserExpenseRecords];
 
+        //updates react state using setAllUserExpenseRecords so UI can re-render updated expense record (updatedExpenseRecords)
         setAllUserExpenseRecords(updatedExpenseRecords);
 
+        //stringifies and saves updated array (updatedExpenseRecords) permanently in browser's localStorage key named "allUserExpenseRecords" until removed
         localStorage.setItem(
           "allUserExpenseRecords",
           JSON.stringify(allUserExpenseRecords),
         );
 
+        //setIsOverlayOpen is false to close AddUpdateIncome component
         setIsOverlayOpen(!isOverlayOpen);
       }
     }

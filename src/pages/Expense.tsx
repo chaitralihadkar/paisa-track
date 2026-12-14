@@ -7,56 +7,60 @@ const Expense = () => {
   const [isOverlayOpen, setIsOverlayOpen] = useState<boolean>(false);
   const [isAddClicked, setIsAddClicked] = useState<boolean>(false);
 
+  //if key "allUserExpenseRecords" exists, it returns saved string, else it uses string "[]", and then it converts string "[]" into empty array [] using JSON.parse
   const [allUserExpenseRecords, setAllUserExpenseRecords] = useState<any[]>(JSON.parse(localStorage.getItem("allUserExpenseRecords")|| "[]"));
 
-  const [selectedExpenseRecord, setSelectedExpenseRecord] = useState<any>(
-    isAddClicked? (null) : (0),
-  );
+  // Stores the selected expense record (useful when edit button is clicked), null means no record is selected.
+  const [selectedExpenseRecord, setSelectedExpenseRecord] = useState<any>(null);
 
   const handleAddButton = () => {
     setIsOverlayOpen(!isOverlayOpen);
     setIsAddClicked(true);
+    //if edit button is clicked, it stores selectedExpenseRecord, suppose, without making changes (editing) , user clicked on close button, and then clicked on add button, the previously stored selectedExpenseRecord should set to null to ensure no record is selected
+    setSelectedExpenseRecord(null);
   }
 
   const handleUpdateButton = (index: number) => {
     setIsOverlayOpen(!isOverlayOpen);
     setIsAddClicked(false);
 
+    //selectedItem : stores edited data for selected item, so it can be shown on "AddUpdateExpenseRecord" overlay
     const selectedItem = {
       id: allUserExpenseRecords[index].id,
+      category: "Expense",
       title: allUserExpenseRecords[index].title,
       description: allUserExpenseRecords[index].description,
       amount: allUserExpenseRecords[index].amount,
       date: allUserExpenseRecords[index].date,
     }
 
+    //updates react state using setSelectedExpenseRecord so UI can re-render selected item (selectedItem)
     setSelectedExpenseRecord(selectedItem);
   }
 
+  //delete specific element from array and show it on expense page
   function handleDeleteButton(index: number) {
-
-    //deleted specific element from array and show it on expense page
+    //the item which user want to delete , it's id is stored in "selectedId"
     const selectedId = allUserExpenseRecords[index].id;
 
-    allUserExpenseRecords.map((ExpenseRecord, index)=>{
-
-      if(ExpenseRecord.id == selectedId){
-        allUserExpenseRecords.splice(index, 1);
-      }
-      // console.log(ExpenseRecord.id)
-    })
-
-    const updatedExpenseRecords = [...allUserExpenseRecords]
+    //filter method is used to filter out required elements, then the array is stored in updatedExpenseRecords, this helps to delete element with selectedId (reason for good practice : filter() creates a new array without modifying the original)
+    const updatedExpenseRecords = allUserExpenseRecords.filter((expenseRecord)=>{
+      return expenseRecord.id !== selectedId;
+    });
+    
+    //updates react state using setAllUserExpenseRecords so UI can re-render updated data (updatedExpenseRecords)
     setAllUserExpenseRecords(updatedExpenseRecords);
 
-    localStorage.setItem("allUserExpenseRecords", JSON.stringify(allUserExpenseRecords))
+    //stringifies and saves updated array (updatedExpenseRecords) permanently in browser's localStorage key named "allUserExpenseRecords" until removed
+    localStorage.setItem("allUserExpenseRecords", JSON.stringify(updatedExpenseRecords))
     
   }
 
   return (
     <div className="h-screen px-2 py-2 md:px-4 md:py-4 xl:px-6 xl:py-6 2xl:px-8 2xl:py-8">
-
+      {/* check for data in allUserIncomeRecords, if it's empty, show NoIncomeRecord page else show Income page */}
       {allUserExpenseRecords.length === 0 ? (
+        // Passes expense records and their state update function to NoExpenseRecord component using props (Parent-to-Child communication)
         <NoExpenseRecord allUserExpenseRecords= {allUserExpenseRecords} setAllUserExpenseRecords={setAllUserExpenseRecords}/>
       ) : (
         <div className="flex flex-col text-sm sm:text-base md:text-lg lg:text-xl xl:text-2xl 2xl:text-3xl gap-2 sm:gap-3 md:gap-4 lg:gap-5 xl:gap-6 2xl:gap-7 items-center">
@@ -79,8 +83,6 @@ const Expense = () => {
         </div>
 
         <table className=" w-full text-sm sm:text-xl text-center border-3 border-blue-900 rounded-xl bg-blue-50">
-          {/* <caption>Recent Transactions <span>See all</span>
-          </caption> */}
           <thead>
             <tr className="border-3 border-blue-900">
               <th className="border-3 border-blue-900">Title</th>
@@ -97,7 +99,10 @@ const Expense = () => {
                 <tr key={expenseRecord.id}>
               <td className="border-3 border-blue-900">{expenseRecord.title}</td>
               <td className="border-3 border-blue-900">{expenseRecord.description}</td>
-              <td className="border-3 border-blue-900">{expenseRecord.amount}</td>
+              <td className="border-3 border-blue-900">
+                <div className="flex justify-center items-center gap-1">
+                        <span className="text-red-500 font-bold text-xl sm:text-2xl">-</span><span>{expenseRecord.amount}</span>
+                      </div></td>
               <td className="border-3 border-blue-900">{expenseRecord.date}</td>
               <td className="border-3 border-blue-900">
                 <div className="flex justify-evenly">
@@ -128,6 +133,7 @@ const Expense = () => {
 
         {isOverlayOpen && (
           <div className="fixed bg-black/50 top-0 bottom-0 right-0 left-0">
+            {/*Passes data and state setter functions to AddUpdateIncome through props (Parent-to-Child communication) */}
             <AddUpdateExpense isOverlayOpen = {isOverlayOpen} setIsOverlayOpen={setIsOverlayOpen} isAddClicked={isAddClicked} allUserExpenseRecords={allUserExpenseRecords} setAllUserExpenseRecords={setAllUserExpenseRecords} selectedExpenseRecord={selectedExpenseRecord}/>
           </div>
         )}

@@ -31,20 +31,21 @@ const Login = () => {
 
   const handleSubmit = () => {
 
+    //if key "userCredentials" exists, it returns saved string, else it uses string "[]", and then it converts string "[]" into empty array [] using JSON.parse
     const getUserCredentials = JSON.parse(
       localStorage.getItem("userCredentials") || "[]",
     );
 
-    //if localStorage is empty (no data in local storage)
-    if (localStorage.length === 0) {
+    //if userCredentials key in local storage is empty (no data in userCredentials key in local storage)
+    if (getUserCredentials.length === 0) {
       setEnteredInvalidCredentials(true);
-      setErrorMessage("Invalid Login Credentials");
+      setErrorMessage("No accounts found. Please sign up first!");
     }
 
     //if localStorage is not empty
     else {
       getUserCredentials.map((userCredentials: any) => {
-        //if there are any empty input fields
+        //if there are any empty input fields (userEmail and userPassword)
         if (userEmail === "" || userPassword === "") {
           setAnyEmptyInputFields(true);
           setEmptyInputFieldMessage("All fields are required");
@@ -85,23 +86,24 @@ const Login = () => {
                 if (userPassword.length < 8) {
                   setEnteredInvalidCredentials(true);
                 setErrorMessage("Your password must contain atleast 8 characters");
-                } else {
-                  //if password contains atleast 8 characters
-
-                  //if valid credentials (email address and password) are entered, then it will direct to dashboard
+                } 
+                //if password contains atleast 8 characters
+                else {
+                  //if valid credentials (email address and password) are entered, then it will show success message by setting setIsLogin to true
                 if (
                   userEmail === userCredentials.userEmail &&
                   userPassword === userCredentials.userPassword
                 ) {
                   setIsLogin(true);
                   
-                } else {
+                } 
+                // if credentials (email address and password) are not valid
+                else {
                   //if credentials are invalid, it will display error message
                   setEnteredInvalidCredentials(true);
                   setErrorMessage("Invalid Login Credentials");
                 }
                 }
-
               }
             }
           }

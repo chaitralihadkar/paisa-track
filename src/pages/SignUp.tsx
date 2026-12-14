@@ -21,6 +21,7 @@ const SignUp = () => {
 
   const [isSignUp, setIsSignUp] = useState<boolean>(false);
 
+  //if key "userCredentials" exists, it returns saved string, else it uses string "[]", and then it converts string "[]" into empty array [] using JSON.parse
   const [userCredentials, setUserCredentials] = useState<any[]>(() => {
     return JSON.parse(localStorage.getItem("userCredentials") || "[]");
   });
@@ -111,7 +112,8 @@ const SignUp = () => {
                 }
                 //if userName contains atleast 6 characters
                 else {
-                  //valid credentials are provided
+                  //FINALLY => when valid credentials are provided
+                  //New User Credential : new credential data entered by user
                   const newUserCredential = {
                     id: uuidv4(),
                     userName,
@@ -120,18 +122,22 @@ const SignUp = () => {
                     confirmUserPassword,
                   };
 
+                  //copies existing users from userCredentials and add new credential entered by user (newUserCredential) at end and stores in updatedCredentials
                   const updatedCredentials = [
                     ...userCredentials,
                     newUserCredential,
                   ];
 
+                  //updates react state using setUserCredentials so UI can re-render updated data (updatedCredentials)
                   setUserCredentials(updatedCredentials);
 
+                  //stringifies and saves updated array (updatedCredentials) permanently in browser's localStorage key named "userCredentials" until removed
                   localStorage.setItem(
                     "userCredentials",
                     JSON.stringify(updatedCredentials),
                   );
 
+                  //setIsSignUp is true to display success message using signUpSuccess component
                   setIsSignUp(true);
                 }
               }

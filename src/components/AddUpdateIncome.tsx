@@ -19,7 +19,7 @@ const AddUpdateIncome = ({
   const [title, setTitle] = useState<string>("");
   const [description, setDescription] = useState<string>("");
   const [amount, setAmount] = useState<number>();
-  const [date, setDate] = useState<any>(""); //data type of date
+  const [date, setDate] = useState<string>("");
 
   //for edit section
   const [editTitle, setEditTitle] = useState<any>(
@@ -85,32 +85,40 @@ const AddUpdateIncome = ({
     }
     //if all input fields are provided
     else {
+      //check if amount is less than or equal to 0, and show error
       if (amount <= 0) {
         setEmptyInputFieldMessage("Amount must be greater than 0");
         setAnyEmptyInputFields(true);
-      } else {
+      } 
+      //FINALLY => when valid income record data are provided
+      else {
+        //New User Income Record : new income record data entered by user
         const newIncomeRecord = {
           id: uuidv4(),
+          category: "Income",
           title: title,
           description: description,
           amount: amount,
           date: date,
         };
 
+        //copies existing income records from allUserIncomeRecords and stores it in updatedIncomeRecords
         const updatedIncomeRecords = [...allUserIncomeRecords];
 
+        //add new income record entered by user (newIncomeRecord) at end of updatedIncomeRecords
         updatedIncomeRecords.push(newIncomeRecord);
 
+        //updates react state using setAllUserIncomeRecords so UI can re-render updated income record (updatedIncomeRecords)
         setAllUserIncomeRecords(updatedIncomeRecords);
 
+        //stringifies and saves updated array (updatedIncomeRecords) permanently in browser's localStorage key named "allUserIncomeRecords" until removed
         localStorage.setItem(
           "allUserIncomeRecords",
           JSON.stringify(updatedIncomeRecords),
         );
 
+        //setIsOverlayOpen is false to close AddUpdateIncome component
         setIsOverlayOpen(!isOverlayOpen);
-
-        // setIsIncomeRecordArrayPresent(true)
       }
     }
   }
@@ -128,33 +136,41 @@ const AddUpdateIncome = ({
     }
     //if all input fields are provided
     else {
+      //if edited amount is less than equal to 0
       if (editAmount <= 0) {
         setEmptyInputFieldMessage("Amount must be greater than 0");
         setAnyEmptyInputFields(true);
-      } else {
+      }
+      //if edited amount is valid (more than 0)
+      else {
         const newEditIncomeRecord = {
           id: selectedIncomeRecord.id,
+          category: "Income",
           title: editTitle,
           description: editDescription,
           amount: editAmount,
           date: editDate,
         };
 
-        allUserIncomeRecords.map((incomeRecord, index) => {
+        allUserIncomeRecords.map((incomeRecord, index:number) => {
           if (selectedIncomeRecord.id == incomeRecord.id) {
             allUserIncomeRecords.splice(index, 1, newEditIncomeRecord);
           }
         });
 
+        //copies existing income records from allUserIncomeRecords and stores it in updatedIncomeRecords
         const updatedIncomeRecords = [...allUserIncomeRecords];
 
+        //updates react state using setAllUserIncomeRecords so UI can re-render updated income record (updatedIncomeRecords)
         setAllUserIncomeRecords(updatedIncomeRecords);
 
+        //stringifies and saves updated array (updatedIncomeRecords) permanently in browser's localStorage key named "allUserIncomeRecords" until removed
         localStorage.setItem(
           "allUserIncomeRecords",
           JSON.stringify(allUserIncomeRecords),
         );
 
+        //setIsOverlayOpen is false to close AddUpdateIncome component
         setIsOverlayOpen(!isOverlayOpen);
       }
     }
@@ -188,7 +204,7 @@ const AddUpdateIncome = ({
                 type="text"
                 name="title"
                 id="title"
-                placeholder="title/source"
+                placeholder="title"
                 className="text-center border-2 bg-blue-50 rounded-sm md:text-xl"
                 value={title}
                 onChange={handleTitleChange}
@@ -198,7 +214,7 @@ const AddUpdateIncome = ({
                 type="text"
                 name="title"
                 id="title"
-                placeholder="title/source"
+                placeholder="title"
                 className="text-center border-2 bg-blue-50 rounded-sm md:text-xl"
                 value={editTitle}
                 onChange={handleEditTitleChange}

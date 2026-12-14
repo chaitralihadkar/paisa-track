@@ -7,115 +7,149 @@ const Income = () => {
   const [isOverlayOpen, setIsOverlayOpen] = useState<boolean>(false);
   const [isAddClicked, setIsAddClicked] = useState<boolean>(false);
 
-  const [allUserIncomeRecords, setAllUserIncomeRecords] = useState<any[]>(JSON.parse(localStorage.getItem("allUserIncomeRecords")|| "[]"));
+  //if key "allUserIncomeRecords" exists, it returns saved string, else it uses string "[]", and then it converts string "[]" into empty array [] using JSON.parse
+  const [allUserIncomeRecords, setAllUserIncomeRecords] = useState<any[]>(JSON.parse(localStorage.getItem("allUserIncomeRecords") || "[]"));
 
-  const [selectedIncomeRecord, setSelectedIncomeRecord] = useState<any>(
-    isAddClicked? (null) : (0),
-  );
+  // Stores the selected income record (useful when edit button is clicked), null means no record is selected.
+  const [selectedIncomeRecord, setSelectedIncomeRecord] = useState<any>(null);
 
   const handleAddButton = () => {
     setIsAddClicked(true);
     setIsOverlayOpen(!isOverlayOpen);
-    
-  }
+    //if edit button is clicked, it stores selectedIncomeRecord, suppose, without making changes (editing) , user clicked on close button, and then clicked on add button, the previously stored selectedIncomeRecord should set to null to ensure no record is selected
+    setSelectedIncomeRecord(null);
+  };
 
   const handleUpdateButton = (index: number) => {
     setIsOverlayOpen(!isOverlayOpen);
     setIsAddClicked(false);
 
+    //selectedItem : stores edited data for selected item, so it can be shown on "AddUpdateIncomeRecord" overlay
     const selectedItem = {
       id: allUserIncomeRecords[index].id,
+      category: "Income",
       title: allUserIncomeRecords[index].title,
       description: allUserIncomeRecords[index].description,
       amount: allUserIncomeRecords[index].amount,
       date: allUserIncomeRecords[index].date,
-    }
+    };
 
+    //updates react state using setSelectedIncomeRecord so UI can re-render selected item (selectedItem)
     setSelectedIncomeRecord(selectedItem);
-  }
+  };
 
+  //delete specific element from array and show it on income page
   function handleDeleteButton(index: number) {
-
-    //deleted specific element from array and show it on income page
+    //the item which user want to delete , it's id is stored in "selectedId"
     const selectedId = allUserIncomeRecords[index].id;
 
-    allUserIncomeRecords.map((incomeRecord, index)=>{
+    //Method 1 : item is deleted using splice method (bad practice, because it created problem while deleted the same record in "allTransactions" key)
+    // allUserIncomeRecords.map((incomeRecord, index) => {
+    //   if (incomeRecord.id == selectedId) {
+    //     allUserIncomeRecords.splice(index, 1);
+    //   }
+    // });
 
-      if(incomeRecord.id == selectedId){
-        allUserIncomeRecords.splice(index, 1);
-      }
-    })
+    //Method 2 : filter method is used to filter out required elements, then the array is stored in updatedIncomeRecords, this helps to delete element with selectedId (reason for good practice : filter() creates a new array without modifying the original)
+    const updatedIncomeRecords = allUserIncomeRecords.filter((incomeRecord) => {
+     return incomeRecord.id !== selectedId;
+    });
 
-    const updatedIncomeRecords = [...allUserIncomeRecords]
+    //updates react state using setAllUserIncomeRecords so UI can re-render updated data (updatedIncomeRecords)
     setAllUserIncomeRecords(updatedIncomeRecords);
 
-    localStorage.setItem("allUserIncomeRecords", JSON.stringify(allUserIncomeRecords))
-    
+    //stringifies and saves updated array (updatedIncomeRecords) permanently in browser's localStorage key named "allUserIncomeRecords" until removed
+    localStorage.setItem(
+      "allUserIncomeRecords",
+      JSON.stringify(updatedIncomeRecords),
+    );
   }
 
   return (
-
     <div className="h-screen px-2 py-2 md:px-4 md:py-4 xl:px-6 xl:py-6 2xl:px-8 2xl:py-8">
-
-      {allUserIncomeRecords.length === 0  ? (
-        <NoIncomeRecord allUserIncomeRecords= {allUserIncomeRecords} setAllUserIncomeRecords={setAllUserIncomeRecords}/>
+      {/* check for data in allUserIncomeRecords, if it's empty, show NoIncomeRecord page else show Income page */}
+      {allUserIncomeRecords.length === 0 ? (
+        // Passes income records and their state update function to NoIncomeRecord component using props (Parent-to-Child communication)
+        <NoIncomeRecord
+          allUserIncomeRecords={allUserIncomeRecords}
+          setAllUserIncomeRecords={setAllUserIncomeRecords}
+        />
       ) : (
         <div className="flex flex-col text-sm sm:text-base md:text-lg lg:text-xl xl:text-2xl 2xl:text-3xl gap-2 sm:gap-3 md:gap-4 lg:gap-5 xl:gap-6 2xl:gap-7 items-center">
-        {/* All income records */}
-        <div className="flex justify-between items-end font-bold text-blue-950 w-full">
-          <h2 className="text-sm sm:text-xl">All Income Records</h2>
+          {/* All income records */}
+          <div className="flex justify-between items-end font-bold text-blue-950 w-full">
+            <h2 className="text-sm sm:text-xl">All Income Records</h2>
 
-          <div className="flex gap-2">
-            <button onClick={handleAddButton}>
+            <div className="flex gap-2">
+              <button onClick={handleAddButton}>
                 <img
-                src="src/assets/add.png"
-                alt="Add"
-                className="w-5 sm:w-6 md:w-7 lg:w-8 xl:w-9 2xl:w-10 rounded-full"
-              />
-              
-            </button>
+                  src="src/assets/add.png"
+                  alt="Add"
+                  className="w-5 sm:w-6 md:w-7 lg:w-8 xl:w-9 2xl:w-10 rounded-full"
+                />
+              </button>
 
-            <span className="px-1.5 border-3 border-blue-900 rounded-full bg-blue-50">{allUserIncomeRecords.length} income records</span>
+              <span className="flex text-center px-1.5 border-3 border-blue-900 rounded-full bg-blue-50">
+                {allUserIncomeRecords.length} income records
+              </span>
+            </div>
           </div>
-        </div>
 
-        <table className=" w-full text-sm sm:text-xl text-center border-3 border-blue-900 rounded-xl bg-blue-50">
-          <thead>
-            <tr className="border-3 border-blue-900">
-              <th className="border-3 border-blue-900">Title</th>
-              <th className="border-3 border-blue-900">Description</th>
-              <th className="border-3 border-blue-900">Amount</th>
-              <th className="border-3 border-blue-900">Date</th>
-              <th className="border-3 border-blue-900">Action</th>
-            </tr>
-          </thead>
-
-          <tbody>
-            {allUserIncomeRecords.map((incomeRecord: any, index:number) => {
-              return (
-                <tr key={incomeRecord.id}>
-                <td className="border-3 border-blue-900">{incomeRecord.title}</td>
-                <td className="border-3 border-blue-900">{incomeRecord.description}</td>
-                <td className="border-3 border-blue-900">{incomeRecord.amount}</td>
-                <td className="border-3 border-blue-900">{incomeRecord.date}</td>
-                <td className="border-3 border-blue-900">
-                <div className="flex justify-evenly">
-                  <button onClick={()=>handleUpdateButton(index)} className="flex  gap-1 rounded-xl px-1 my-1 bg-blue-100 border-2 border-blue-600 text-blue-600">
-                    Edit
-                  </button>
-                  <button onClick={() => handleDeleteButton(index)} className="rounded-xl px-1 my-1 bg-red-100 border-2 border-red-600 text-red-600">
-                    Delete
-                  </button>
-                </div>
-              </td>
+          <table className=" w-full text-sm sm:text-xl text-center border-3 border-blue-900 rounded-xl bg-blue-50">
+            <thead>
+              <tr className="border-3 border-blue-900">
+                <th className="border-3 border-blue-900">Title</th>
+                <th className="border-3 border-blue-900">Description</th>
+                <th className="border-3 border-blue-900">Amount</th>
+                <th className="border-3 border-blue-900">Date</th>
+                <th className="border-3 border-blue-900">Action</th>
               </tr>
-              )
-            })
-            }
-          </tbody>
-        </table>
+            </thead>
 
-          <button onClick={handleAddButton} className="w-fit flex gap-1.5 px-3 py-1 border-3 border-blue-900 rounded-full bg-blue-50 font-bold text-blue-950">
+            <tbody>
+              {allUserIncomeRecords.map((incomeRecord: any, index: number) => {
+                return (
+                  <tr key={incomeRecord.id}>
+                    <td className="border-3 border-blue-900">
+                      {incomeRecord.title}
+                    </td>
+                    <td className="border-3 border-blue-900">
+                      {incomeRecord.description}
+                    </td>
+                    <td className="border-3 border-blue-900">
+                      <div className="flex justify-center items-center gap-1">
+                        <span className="text-green-500 font-bold text-xl sm:text-2xl">+</span><span>{incomeRecord.amount}</span>
+                      </div>
+                    </td>
+                    <td className="border-3 border-blue-900">
+                      {incomeRecord.date}
+                    </td>
+                    <td className="border-3 border-blue-900">
+                      <div className="flex justify-evenly">
+                        <button
+                          onClick={() => handleUpdateButton(index)}
+                          className="flex  gap-1 rounded-xl px-1 my-1 bg-blue-100 border-2 border-blue-600 text-blue-600"
+                        >
+                          Edit
+                        </button>
+                        <button
+                          onClick={() => handleDeleteButton(index)}
+                          className="rounded-xl px-1 my-1 bg-red-100 border-2 border-red-600 text-red-600"
+                        >
+                          Delete
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+
+          <button
+            onClick={handleAddButton}
+            className="w-fit flex gap-1.5 px-3 py-1 border-3 border-blue-900 rounded-full bg-blue-50 font-bold text-blue-950"
+          >
             <img
               src="src/assets/plus.png"
               alt="Add"
@@ -123,15 +157,22 @@ const Income = () => {
             />
             Add Income Record
           </button>
-      </div>
+        </div>
       )}
 
       {isOverlayOpen && (
         <div className="fixed bg-black/50 top-0 right-0 left-0 bottom-0">
-          <AddUpdateIncome isOverlayOpen={isOverlayOpen} setIsOverlayOpen={setIsOverlayOpen} isAddClicked={isAddClicked} allUserIncomeRecords={allUserIncomeRecords} setAllUserIncomeRecords={setAllUserIncomeRecords} selectedIncomeRecord={selectedIncomeRecord}/>
+          {/*Passes data and state setter functions to AddUpdateIncome through props (Parent-to-Child communication) */}
+          <AddUpdateIncome
+            isOverlayOpen={isOverlayOpen}
+            setIsOverlayOpen={setIsOverlayOpen}
+            isAddClicked={isAddClicked}
+            allUserIncomeRecords={allUserIncomeRecords}
+            setAllUserIncomeRecords={setAllUserIncomeRecords}
+            selectedIncomeRecord={selectedIncomeRecord}
+          />
         </div>
       )}
-
     </div>
   );
 };
