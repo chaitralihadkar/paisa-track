@@ -103,9 +103,6 @@ const AddUpdateIncome = ({
 
         localStorage.setItem("allRecords", JSON.stringify(updatedRecords));
 
-        console.log(updatedRecords);
-
-
         //setIsOverlayOpen is false to close AddUpdateIncome component
         setIsOverlayOpen(!isOverlayOpen);
       }
@@ -123,13 +120,10 @@ const AddUpdateIncome = ({
 
         const updatedIncomeRecords =  allUserIncomeRecords.map((incomeRecord)=>{
           if (incomeRecord.id ===  newEditIncomeRecord.id) {
-            console.log(newEditIncomeRecord);
             return newEditIncomeRecord;
           } 
             return incomeRecord;
         })
-
-        console.log(updatedIncomeRecords);
 
         //updates react state using setAllUserIncomeRecords so UI can re-render updated income record (updatedIncomeRecords)
         setAllUserIncomeRecords(updatedIncomeRecords);
@@ -162,10 +156,10 @@ const AddUpdateIncome = ({
         setIsOverlayOpen(!isOverlayOpen);
       }
 
- function handleSubmit(event) {
-  event.preventDefault();
-  isAddClicked ? handleAddSubmitButton() : handleEditSubmitButton();
-}
+      function handleSubmit(event) {
+        event.preventDefault();
+        isAddClicked ? handleAddSubmitButton() :      handleEditSubmitButton();
+      }
 
   return (
     <div className=" w-screen h-screen flex flex-col justify-center items-center">

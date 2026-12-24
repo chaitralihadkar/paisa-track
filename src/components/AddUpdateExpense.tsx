@@ -9,11 +9,6 @@ const AddUpdateExpense = ({
   allUserExpenseRecords,
   selectedExpenseRecord,
 }) => {
-  const [emptyInputFieldsMessage, setEmptyInputFieldMessage] = useState<string>(
-    "All fields are required",
-  );
-  const [anyEmptyInputFields, setAnyEmptyInputFields] =
-    useState<boolean>(false);
 
   const [allRecords, setAllRecords] = useState<any[]>(JSON.parse(localStorage.getItem("allRecords") || "[]"));
 
@@ -21,7 +16,7 @@ const AddUpdateExpense = ({
   const [title, setTitle] = useState<string>("");
   const [description, setDescription] = useState<string>("");
   const [amount, setAmount] = useState<number>(0);
-  const [date, setDate] = useState<string>("");
+  const [date, setDate] = useState<string>(new Date().toLocaleDateString("en-CA"));
 
   //for edit section
   const [editTitle, setEditTitle] = useState<any>(
@@ -39,67 +34,40 @@ const AddUpdateExpense = ({
 
   const handleTitleChange = (event: any) => {
     setTitle(event.target.value);
-    setAnyEmptyInputFields(false);
   };
   const handleDescriptionChange = (event: any) => {
     setDescription(event.target.value);
-    setAnyEmptyInputFields(false);
   };
   const handleAmountChange = (event: any) => {
     setAmount(event.target.value);
-    setAnyEmptyInputFields(false);
   };
   const handleDateChange = (event: any) => {
     setDate(event.target.value);
-    setAnyEmptyInputFields(false);
   };
 
   const handleEditTitleChange = (event: any) => {
     setEditTitle(event.target.value);
-    setAnyEmptyInputFields(false);
   };
 
   const handleEditDescriptionChange = (event: any) => {
     setEditDescription(event.target.value);
-    setAnyEmptyInputFields(false);
   };
 
   const handleEditAmountChange = (event: any) => {
     setEditAmount(event.target.value);
-    setAnyEmptyInputFields(false);
   };
 
   const handleEditDateChange = (event: any) => {
     setEditDate(event.target.value);
-    setAnyEmptyInputFields(false);
   };
 
   function handleAddSubmitButton() {
-    //if any input field is empty
-    if (
-      title === "" ||
-      description === "" ||
-      amount == undefined ||
-      date === ""
-    ) {
-      setEmptyInputFieldMessage("All fields are required");
-      setAnyEmptyInputFields(true);
-    }
-    //if all input fields are provided
-    else {
-      //check if amount is less than or equal to 0, and show error
-      if (amount <= 0) {
-        setEmptyInputFieldMessage("Amount must be greater than 0");
-        setAnyEmptyInputFields(true);
-      } 
-      //FINALLY => when valid expense record data are provided
-      else {
         //New User Expense Record : new expense record data entered by user
         const newExpenseRecord = {
           id: uuidv4(),
           category: "Expense",
           title: title,
-          description: description,
+          description: description || "-",
           amount: amount,
           date: date,
         };
@@ -126,39 +94,16 @@ const AddUpdateExpense = ({
 
         localStorage.setItem("allRecords", JSON.stringify(updatedRecords));
 
-        console.log(updatedRecords);
-
         //setIsOverlayOpen is false to close AddUpdateIncome component
         setIsOverlayOpen(!isOverlayOpen);
-      }
     }
-  }
 
   function handleEditSubmitButton() {
-    //if any input field is empty
-    if (
-      editTitle === "" ||
-      editDescription === "" ||
-      editAmount == undefined ||
-      editAmount === ""
-    ) {
-      setEmptyInputFieldMessage("All fields are required");
-      setAnyEmptyInputFields(true);
-    }
-    //if all input fields are provided
-    else {
-      //if edited amount is less than equal to 0
-      if (editAmount <= 0) {
-        setEmptyInputFieldMessage("Amount must be greater than 0");
-        setAnyEmptyInputFields(true);
-      } 
-      //if edited amount is valid (more than 0)
-      else {
         const newEditExpenseRecord = {
-          id: selectedExpenseRecord.id,
+          id: selectedExpenseRecord?.id,
           category: "Expense",
           title: editTitle,
-          description: editDescription,
+          description: editDescription || "-",
           amount: editAmount,
           date: editDate,
         };
@@ -181,7 +126,7 @@ const AddUpdateExpense = ({
 
         //updates the data in allRecords
         const updatedRecords = allRecords.map((record:any) => {
-          if (newEditExpenseRecord.id == record.id) {
+          if (newEditExpenseRecord.id === record.id) {
             return newEditExpenseRecord;
           }
 
@@ -200,25 +145,21 @@ const AddUpdateExpense = ({
         //setIsOverlayOpen is false to close AddUpdateIncome component
         setIsOverlayOpen(!isOverlayOpen);
       }
-    }
-  }
+
+      function handleSubmit(event) {
+      event.preventDefault();
+      isAddClicked ? handleAddSubmitButton() : handleEditSubmitButton();
+      }
 
   return (
     <div className=" w-screen h-screen flex flex-col justify-center items-center">
       {/* main div containing everything : inner divs */}
-      <div className="relative flex flex-col items-center text-sm sm:text-base md:text-lg lg:text-xl xl:text-2xl 2xl:text-3xl gap-2 md:gap-3  border-2 border-blue-900 rounded-2xl bg-blue-50 m-2 py-5">
+      <form onSubmit={handleSubmit} className="relative flex flex-col items-center text-sm sm:text-base md:text-lg lg:text-xl xl:text-2xl 2xl:text-3xl gap-2 md:gap-3  border-2 border-blue-900 rounded-2xl bg-blue-50 m-2 py-5">
         <h1 className="font-bold text-blue-950 text-xl md:text-3xl px-3">
-          {isAddClicked ? "Add" : "Update"} new expense record
+          {isAddClicked ? "Add new" : "Update"} expense record
         </h1>
 
         <div className="px-3">
-          {anyEmptyInputFields && (
-            <div className="w-full flex flex-col">
-              <div className="text-center border-2 border-red-600 bg-red-50 text-red-600 px-2 py-1 mx-2 rounded-sm text-sm">
-                {emptyInputFieldsMessage}
-              </div>
-            </div>
-          )}
 
           <div className="flex items-center justify-between m-1">
             <label htmlFor="title" className="font-bold text-blue-950">
@@ -232,6 +173,7 @@ const AddUpdateExpense = ({
                 className="text-center border-2 bg-blue-50 rounded-sm md:text-xl"
                 value={isAddClicked? (title) : (editTitle)}
                 onChange={isAddClicked? (handleTitleChange) : (handleEditTitleChange)}
+                required
               />
           </div>
 
@@ -243,7 +185,7 @@ const AddUpdateExpense = ({
                 type="text"
                 name="description"
                 id="description"
-                placeholder="description"
+                placeholder="description (optional)"
                 className="text-center border-2 bg-blue-50 rounded-sm md:text-xl"
                 value={isAddClicked? (description) : (editDescription)}
                 onChange={isAddClicked? (handleDescriptionChange) : (handleEditDescriptionChange)}
@@ -261,6 +203,8 @@ const AddUpdateExpense = ({
                 className="text-center border-2 bg-blue-50 rounded-sm md:text-xl"
                 value={isAddClicked? (amount) : (editAmount)}
                 onChange={isAddClicked? (handleAmountChange) : (handleEditAmountChange)}
+                required
+                min={1}
               />
           </div>
 
@@ -275,6 +219,7 @@ const AddUpdateExpense = ({
                 className="w-[216px] sm:w-[252.8px] md:w-[312px] border-2 bg-blue-50 rounded-sm md:text-xl"
                 value={isAddClicked? (date) : (editDate)}
                 onChange={isAddClicked? (handleDateChange) : (handleEditDateChange)}
+                required
               />
           </div>
         </div>
@@ -282,21 +227,22 @@ const AddUpdateExpense = ({
         <div className="flex flex-col items-center font-bold text-blue-950">
           {isAddClicked ? (
             <button
+              type="submit"
               className="rounded-xl px-2 bg-blue-900 text-white text-base my-2 md:text-xl border-2 border-black"
-              onClick={handleAddSubmitButton}
             >
               {isAddClicked ? "Add new" : "Update"} expense record
             </button>
           ) : (
             <button
+              type="submit"
               className="rounded-xl px-2 bg-blue-900 text-white text-base my-2 md:text-xl border-2 border-black"
-              onClick={handleEditSubmitButton}
             >
               {isAddClicked ? "Add new" : "Update"} expense record
             </button>
           )}
 
           <button
+            type="button"
             onClick={() => {
               setIsOverlayOpen(!isOverlayOpen);
             }}
@@ -307,6 +253,7 @@ const AddUpdateExpense = ({
         </div>
 
         <button
+          type="button"
           onClick={() => {
             setIsOverlayOpen(!setIsOverlayOpen);
           }}
@@ -317,7 +264,7 @@ const AddUpdateExpense = ({
             className="absolute right-2 top-2 w-4 sm:w-5 md:w-6 lg:w-7 xl:w-8 2xl:w-9 rounded-full"
           />
         </button>
-      </div>
+      </form>
     </div>
   );
 };

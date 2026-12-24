@@ -4,6 +4,5 @@ export interface INewRecord {
           title: string,
           date: string,
           amount:number,
-          description?: string,
-          source: number[]
+          description?: string
         }
