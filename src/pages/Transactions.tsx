@@ -1,8 +1,19 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import AddUpdateTransaction from "../components/AddUpdateTransaction";
 import NoTransactionRecord from "./NoTransactionRecord";
 
 const Transactions = () => {
+
+  // useEffect(()=>{
+  //   const updatedSortedArray = allRecords.sort((a, b) => new Date(a.date) - new Date(b.date));
+
+  //   setAllRecords(updatedSortedArray);
+
+  //   localStorage.setItem(
+  //       "allRecords",
+  //       JSON.stringify(updatedSortedArray),
+  //     );
+  // })
 
   const [isOverlayOpen, setIsOverlayOpen] = useState<boolean>(false);
   const [isAddClicked, setIsAddClicked] = useState<boolean>(false);

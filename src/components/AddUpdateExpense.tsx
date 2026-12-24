@@ -15,10 +15,12 @@ const AddUpdateExpense = ({
   const [anyEmptyInputFields, setAnyEmptyInputFields] =
     useState<boolean>(false);
 
+  const [allRecords, setAllRecords] = useState<any[]>(JSON.parse(localStorage.getItem("allRecords") || "[]"));
+
   //for add section
   const [title, setTitle] = useState<string>("");
   const [description, setDescription] = useState<string>("");
-  const [amount, setAmount] = useState<number>();
+  const [amount, setAmount] = useState<number>(0);
   const [date, setDate] = useState<string>("");
 
   //for edit section
@@ -117,6 +119,15 @@ const AddUpdateExpense = ({
           JSON.stringify(updatedExpenseRecords),
         );
 
+        //makes changes in allRecords eventually
+        const updatedRecords = [...allRecords, newExpenseRecord];
+
+        setAllRecords(updatedRecords);
+
+        localStorage.setItem("allRecords", JSON.stringify(updatedRecords));
+
+        console.log(updatedRecords);
+
         //setIsOverlayOpen is false to close AddUpdateIncome component
         setIsOverlayOpen(!isOverlayOpen);
       }
@@ -152,14 +163,12 @@ const AddUpdateExpense = ({
           date: editDate,
         };
 
-        allUserExpenseRecords.map((expenseRecord:any, index:number) => {
-          if (selectedExpenseRecord.id == expenseRecord.id) {
-            allUserExpenseRecords.splice(index, 1, newEditExpenseRecord);
+        const updatedExpenseRecords = allUserExpenseRecords.map((expenseRecord:any) => {
+          if (newEditExpenseRecord.id == expenseRecord.id) {
+            return newEditExpenseRecord;
           }
+          return expenseRecord;
         });
-
-        //copies existing expense records from allUserExpenseRecords and stores it in updatedExpenseRecords
-        const updatedExpenseRecords = [...allUserExpenseRecords];
 
         //updates react state using setAllUserExpenseRecords so UI can re-render updated expense record (updatedExpenseRecords)
         setAllUserExpenseRecords(updatedExpenseRecords);
@@ -167,7 +176,25 @@ const AddUpdateExpense = ({
         //stringifies and saves updated array (updatedExpenseRecords) permanently in browser's localStorage key named "allUserExpenseRecords" until removed
         localStorage.setItem(
           "allUserExpenseRecords",
-          JSON.stringify(allUserExpenseRecords),
+          JSON.stringify(updatedExpenseRecords),
+        );
+
+        //updates the data in allRecords
+        const updatedRecords = allRecords.map((record:any) => {
+          if (newEditExpenseRecord.id == record.id) {
+            return newEditExpenseRecord;
+          }
+
+          return record;
+        });
+
+        //updates react state using setAllUserExpenseRecords so UI can re-render updated expense record (updatedExpenseRecords)
+        setAllRecords(updatedRecords);
+
+        //stringifies and saves updated array (updatedExpenseRecords) permanently in browser's localStorage key named "allUserExpenseRecords" until removed
+        localStorage.setItem(
+          "allRecords",
+          JSON.stringify(updatedRecords),
         );
 
         //setIsOverlayOpen is false to close AddUpdateIncome component
@@ -197,108 +224,58 @@ const AddUpdateExpense = ({
             <label htmlFor="title" className="font-bold text-blue-950">
               Title:
             </label>
-            {isAddClicked ? (
-              <input
+            <input
                 type="text"
                 name="title"
                 id="title"
-                placeholder="title/source"
+                placeholder="title"
                 className="text-center border-2 bg-blue-50 rounded-sm md:text-xl"
-                value={title}
-                onChange={handleTitleChange}
+                value={isAddClicked? (title) : (editTitle)}
+                onChange={isAddClicked? (handleTitleChange) : (handleEditTitleChange)}
               />
-            ) : (
-              <input
-                type="text"
-                name="title"
-                id="title"
-                placeholder="title/source"
-                className="text-center border-2 bg-blue-50 rounded-sm md:text-xl"
-                value={editTitle}
-                onChange={handleEditTitleChange}
-              />
-            )}
           </div>
 
           <div className="flex items-center justify-between gap-2 sm:gap-3 md:gap-4 lg:gap-5 xl:gap-6 2xl:gap-7 m-1.5">
             <label htmlFor="description" className="font-bold text-blue-950">
               Description:
             </label>
-            {isAddClicked ? (
-              <input
+            <input
                 type="text"
                 name="description"
                 id="description"
                 placeholder="description"
                 className="text-center border-2 bg-blue-50 rounded-sm md:text-xl"
-                value={description}
-                onChange={handleDescriptionChange}
+                value={isAddClicked? (description) : (editDescription)}
+                onChange={isAddClicked? (handleDescriptionChange) : (handleEditDescriptionChange)}
               />
-            ) : (
-              <input
-                type="text"
-                name="description"
-                id="description"
-                placeholder="description"
-                className="text-center border-2 bg-blue-50 rounded-sm md:text-xl"
-                value={editDescription}
-                onChange={handleEditDescriptionChange}
-              />
-            )}
           </div>
 
           <div className="flex items-center justify-between gap-2 sm:gap-3 md:gap-4 lg:gap-5 xl:gap-6 2xl:gap-7 m-1.5">
             <label htmlFor="amount" className="font-bold text-blue-950">
               Amount:
             </label>
-            {isAddClicked ? (
-              <input
+            <input
                 type="number"
                 name="amount"
                 id="amount"
-                placeholder="amount"
                 className="text-center border-2 bg-blue-50 rounded-sm md:text-xl"
-                value={amount}
-                onChange={handleAmountChange}
+                value={isAddClicked? (amount) : (editAmount)}
+                onChange={isAddClicked? (handleAmountChange) : (handleEditAmountChange)}
               />
-            ) : (
-              <input
-                type="text"
-                name="amount"
-                id="amount"
-                placeholder="amount"
-                className="text-center border-2 bg-blue-50 rounded-sm md:text-xl"
-                value={editAmount}
-                onChange={handleEditAmountChange}
-              />
-            )}
           </div>
 
           <div className="flex items-center justify-between gap-2 sm:gap-3 md:gap-4 lg:gap-5 xl:gap-6 2xl:gap-7 m-1.5">
             <label htmlFor="date" className="font-bold text-blue-950">
               Date:
             </label>
-            {isAddClicked ? (
-              <input
+            <input
                 type="date"
                 name="date"
                 id="date"
-                placeholder="date"
                 className="w-[216px] sm:w-[252.8px] md:w-[312px] border-2 bg-blue-50 rounded-sm md:text-xl"
-                value={date}
-                onChange={handleDateChange}
+                value={isAddClicked? (date) : (editDate)}
+                onChange={isAddClicked? (handleDateChange) : (handleEditDateChange)}
               />
-            ) : (
-              <input
-                type="text"
-                name="date"
-                id="date"
-                placeholder="date"
-                className="w-[216px] sm:w-[252.8px] md:w-[312px] border-2 bg-blue-50 rounded-sm md:text-xl"
-                value={editDate}
-                onChange={handleEditDateChange}
-              />
-            )}
           </div>
         </div>
 

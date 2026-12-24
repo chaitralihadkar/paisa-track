@@ -10,6 +10,8 @@ const Expense = () => {
   //if key "allUserExpenseRecords" exists, it returns saved string, else it uses string "[]", and then it converts string "[]" into empty array [] using JSON.parse
   const [allUserExpenseRecords, setAllUserExpenseRecords] = useState<any[]>(JSON.parse(localStorage.getItem("allUserExpenseRecords")|| "[]"));
 
+  const [allRecords, setAllRecords] = useState<any[]>(JSON.parse(localStorage.getItem("allRecords") || "[]"));
+
   // Stores the selected expense record (useful when edit button is clicked), null means no record is selected.
   const [selectedExpenseRecord, setSelectedExpenseRecord] = useState<any>(null);
 
@@ -54,6 +56,19 @@ const Expense = () => {
     //stringifies and saves updated array (updatedExpenseRecords) permanently in browser's localStorage key named "allUserExpenseRecords" until removed
     localStorage.setItem("allUserExpenseRecords", JSON.stringify(updatedExpenseRecords))
     
+    //delete the same record from allRecords eventually
+    const updatedRecords = allRecords.filter((record) => {
+     return record.id !== selectedId;
+    });
+
+    //updates react state using setAllRecords so UI can re-render updated data (updatedIncomeRecords)
+    setAllRecords(updatedRecords);
+
+    //stringifies and saves updated array (updatedRecords) permanently in browser's localStorage key named "allRecords" until removed
+    localStorage.setItem(
+      "allRecords",
+      JSON.stringify(updatedRecords),
+    );
   }
 
   return (

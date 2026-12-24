@@ -10,6 +10,8 @@ const Income = () => {
   //if key "allUserIncomeRecords" exists, it returns saved string, else it uses string "[]", and then it converts string "[]" into empty array [] using JSON.parse
   const [allUserIncomeRecords, setAllUserIncomeRecords] = useState<any[]>(JSON.parse(localStorage.getItem("allUserIncomeRecords") || "[]"));
 
+  const [allRecords, setAllRecords] = useState<any[]>(JSON.parse(localStorage.getItem("allRecords") || "[]"));
+
   // Stores the selected income record (useful when edit button is clicked), null means no record is selected.
   const [selectedIncomeRecord, setSelectedIncomeRecord] = useState<any>(null);
 
@@ -62,6 +64,20 @@ const Income = () => {
     localStorage.setItem(
       "allUserIncomeRecords",
       JSON.stringify(updatedIncomeRecords),
+    );
+
+    //delete the same record from allRecords eventually
+    const updatedRecords = allRecords.filter((record) => {
+     return record.id !== selectedId;
+    });
+
+    //updates react state using setAllRecords so UI can re-render updated data (updatedIncomeRecords)
+    setAllRecords(updatedRecords);
+
+    //stringifies and saves updated array (updatedRecords) permanently in browser's localStorage key named "allRecords" until removed
+    localStorage.setItem(
+      "allRecords",
+      JSON.stringify(updatedRecords),
     );
   }
 

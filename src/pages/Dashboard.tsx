@@ -4,27 +4,16 @@ import { useNavigate } from "react-router-dom";
 const Dashboard = () => {
   const navigate = useNavigate();
 
-  //if key "allUserIncomeRecords" exists, it returns saved string, else it uses string "[]", and then it converts string "[]" into empty array [] using JSON.parse
-  const [allUserIncomeRecords, setAllUserIncomeRecords] = useState<any[]>(
-    JSON.parse(localStorage.getItem("allUserIncomeRecords") || "[]"),
-  );
-
-  //if key "allUserExpenseRecords" exists, it returns saved string, else it uses string "[]", and then it converts string "[]" into empty array [] using JSON.parse
-  const [allUserExpenseRecords, setAllUserExpenseRecords] = useState<any[]>(
-    JSON.parse(localStorage.getItem("allUserExpenseRecords") || "[]"),
-  );
-
-  //if key "allRecords" exists, it returns saved string, else it uses string "[]", and then it converts string "[]" into empty array [] using JSON.parse
-  const [allRecords, setAllRecords] = useState<any[]>(
-    JSON.parse(localStorage.getItem("allRecords") || "[]"),
-  );
+  const allIncomeRecords = JSON.parse(localStorage.getItem("allUserIncomeRecords") || "[]");
+  const allExpenseRecords = JSON.parse(localStorage.getItem("allUserExpenseRecords") || "[]");
+  const allRecords = JSON.parse(localStorage.getItem("allRecords") || "[]");
 
   //initialVal is 0 , it is passed to reduce method for default prevVal;
   const initialVal = 0;
 
   //Total Income calculation
   // first using map method to get specific amount of objects and convert into Number data type so we can easily get sum of two numbers and not strings, then using reduce method to get sum
-  const convertedIncomemount = allUserIncomeRecords.map((incomeRecord)=>{
+  const convertedIncomemount = allIncomeRecords.map((incomeRecord)=>{
     return Number(incomeRecord.amount)
   });
   //secondly , using reduce method to get sum of converted values (Number data type)
@@ -35,7 +24,7 @@ const Dashboard = () => {
 
   //Total Expense calculation
   // first using map method to get specific amount of objects and convert into Number data type so we can easily get sum of two numbers and not strings, then using reduce method to get sum
-  const convertedExpenseAmount = allUserExpenseRecords.map((expenseRecord)=>{
+  const convertedExpenseAmount = allExpenseRecords.map((expenseRecord)=>{
     return Number(expenseRecord.amount);
   })
   //secondly , using reduce method to get sum of converted values (Number data type)
@@ -46,18 +35,18 @@ const Dashboard = () => {
   //sumOfIncome and sumOfExpense is found, now let's find total balance,
   const totalBalance = sumOfIncome - sumOfExpense;
 
-  //useEffect is used, so the commands runs once, when the component renders without any button
-  useEffect(() => {
-    // updatedRecords contains allUserIncomeRecords and allUserExpenseRecords data, spread operator is used so that all items can be stored individualy and not as a single item
-    //It means "[...allUserIncomeRecords, ...allUserExpenseRecords]" contains all items (from index 0 to x), on the other hand, "[...allUserIncomeRecords, allUserExpenseRecords]" , allUserExpenseRecords is stored as a single element, when it itself contains all the items inside it, so it results into (only allUserIncomeRecords (index 0 to x) and allUserExpenseRecords results in index 1)
-    const updatedRecords = [...allUserIncomeRecords, ...allUserExpenseRecords];
+  // //useEffect is used, so the commands runs once, when the component renders without any button
+  // useEffect(() => {
+  //   // updatedRecords contains allUserIncomeRecords and allUserExpenseRecords data, spread operator is used so that all items can be stored individualy and not as a single item
+  //   //It means "[...allUserIncomeRecords, ...allUserExpenseRecords]" contains all items (from index 0 to x), on the other hand, "[...allUserIncomeRecords, allUserExpenseRecords]" , allUserExpenseRecords is stored as a single element, when it itself contains all the items inside it, so it results into (only allUserIncomeRecords (index 0 to x) and allUserExpenseRecords results in index 1)
+  //   const updatedRecords = [...allIncomeRecords, ...allExpenseRecords];
 
-    //update AllRecords array
-    setAllRecords(updatedRecords);
+  //   //update AllRecords array
+  //   setAllRecords(updatedRecords);
 
-    //updates localStorage specific key
-    localStorage.setItem("allRecords", JSON.stringify(updatedRecords));
-  }, []);
+  //   //updates localStorage specific key
+  //   localStorage.setItem("allRecords", JSON.stringify(updatedRecords));
+  // }, []);
 
   return (
     <div className="h-full sm:h-screen md:h-full flex flex-col gap-2 sm:gap-3 lg:gap-4 2xl:gap-5 justify-between px-2 py-2 md:px-4 md:py-4 xl:px-6 xl:py-6 2xl:px-8 2xl:py-8">
@@ -214,7 +203,7 @@ const Dashboard = () => {
                   ? (0)
                   :
                    (
-                    (allUserIncomeRecords.length <= 5) ? (allUserIncomeRecords.length) : (5)
+                    (allIncomeRecords.length <= 5) ? (allIncomeRecords.length) : (5)
                     )}{" "}
                 records{" "}
               </span>
@@ -242,7 +231,7 @@ const Dashboard = () => {
           </div>
 
           <table className="text-sm md:text-xl text-center border-3 border-blue-900 rounded-xl bg-blue-50">
-            {(allUserIncomeRecords.length === 0) ? (
+            {(allIncomeRecords.length === 0) ? (
               <thead>
                 <tr>
                   <th className="text-blue-950 font-bold">No Income Record</th>
@@ -262,7 +251,7 @@ const Dashboard = () => {
             
 
             <tbody>
-              {allUserIncomeRecords.slice(0, 5).map((incomeRecord) => {
+              {allIncomeRecords.slice(0, 5).map((incomeRecord) => {
                 return (
                   <tr key={incomeRecord.id}>
                     <td className="border-3 border-blue-900">
@@ -297,7 +286,7 @@ const Dashboard = () => {
                   ? (0)
                   :
                    (
-                    (allUserExpenseRecords.length <= 5) ? (allUserExpenseRecords.length) : (5)
+                    (allExpenseRecords.length <= 5) ? (allExpenseRecords.length) : (5)
                     )}{" "}
                 records{" "}
               </span>
@@ -326,7 +315,7 @@ const Dashboard = () => {
 
           <table className="text-sm md:text-xl text-center border-3 border-blue-900 rounded-xl bg-blue-50">
             
-            {(allUserExpenseRecords.length === 0) ? (
+            {(allExpenseRecords.length === 0) ? (
               <thead>
                 <tr>
                   <th className="text-blue-950 font-bold">No Expense Record</th>
@@ -346,7 +335,7 @@ const Dashboard = () => {
             
 
             <tbody>
-              {allUserExpenseRecords.slice(0, 5).map((expenseRecord) => {
+              {allExpenseRecords.slice(0, 5).map((expenseRecord) => {
                 return (
                   <tr key={expenseRecord.id}>
                     <td className="border-3 border-blue-900">

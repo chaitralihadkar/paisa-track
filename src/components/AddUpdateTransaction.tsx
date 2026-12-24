@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { v4 as uuidv4 } from "uuid";
+import type { INewRecord } from "./Interfaces";
 
 const AddUpdateTransaction = ({
   isOverlayOpen,
@@ -13,6 +14,7 @@ const AddUpdateTransaction = ({
   setAllUserExpenseRecords,
   selectedRecord,
 }) => {
+
   const [emptyInputFieldsMessage, setEmptyInputFieldMessage] = useState<string>(
     "All fields are required",
   );
@@ -20,10 +22,10 @@ const AddUpdateTransaction = ({
     useState<boolean>(false);
 
   //for add section
-  const [category, setCategory] = useState<string>("Income");
+  const [category, setCategory] = useState<"Income" | "Expense">("Income");
   const [title, setTitle] = useState<string>("");
   const [description, setDescription] = useState<string>("");
-  const [amount, setAmount] = useState<number>();
+  const [amount, setAmount] = useState<number>(0);
   const [date, setDate] = useState<string>("");
 
   //for edit section
@@ -114,8 +116,9 @@ const AddUpdateTransaction = ({
       } 
       //FINALLY => when valid income record data are provided
       else {
+        
         //New Record : new record data entered by user
-        const newRecord = {
+        const newRecord : INewRecord = {
           id: uuidv4(),
           category,
           title,
@@ -125,12 +128,12 @@ const AddUpdateTransaction = ({
         };
 
         //copies existing income records from allRecords and stores it in updatedRecords add new record entered by user (newRecord) at end of updatedRecord
-        const updatedRecord = [...allRecords, newRecord];
+        const updatedRecord : INewRecord[] = [...allRecords, newRecord];
 
         //updates react state using setAllRecords so UI can re-render updated expense record (updatedRecord)
         setAllRecords(updatedRecord);
 
-        console.log(allRecords);
+        // console.log(allRecords);
 
         //stringifies and saves updated array (updatedRecord) permanently in browser's localStorage key named "allRecords" until removed
         localStorage.setItem("allRecords", JSON.stringify(updatedRecord));
@@ -190,6 +193,16 @@ const AddUpdateTransaction = ({
       } 
       //if edited amount is valid (more than 0)
 else {
+
+  const oldRecord = {
+    id: selectedRecord.id,
+    category: selectedRecord.category,
+    title:selectedRecord.title,
+    description:selectedRecord.description,
+    amount:selectedRecord.amount ,
+    date:selectedRecord.date ,
+  }
+
         const newEditedRecord = {
           id: selectedRecord.id,
           category: editCategory,
@@ -198,60 +211,82 @@ else {
           amount: editAmount,
           date: editDate,
         };
-
-        // console.log(newEditedRecord);
-
-        allUserIncomeRecords.map((incomeRecord, index)=>{
-          if (incomeRecord.id == newEditedRecord.id  && newEditedRecord.category == "Income") {
-            allUserIncomeRecords.splice(index, 1, newEditedRecord);
+        
+        const updatedRecords = allRecords.map((record)=>{
+          if (newEditedRecord.id === record.id) {
+            return newEditedRecord;
           }
-
-
-          if (incomeRecord.id == newEditedRecord.id  && newEditedRecord.category == "Expense") {
-            allUserIncomeRecords.splice(index, 1);
-
-            const updatedExpenseRecords = [...allUserExpenseRecords, newEditedRecord];
-
-            // console.log("updatedExpenseRecords:",updatedExpenseRecords);
-
-            setAllUserExpenseRecords(updatedExpenseRecords);
-
-            // console.log("allUserExpenseRecords:",allUserExpenseRecords);
-
-            localStorage.setItem("allUserExpenseRecords",JSON.stringify(updatedExpenseRecords));
-          }
+          return record;
         })
 
-        const updatedIncomeRecords = [...allUserIncomeRecords];
+        setAllRecords(updatedRecords);
 
-        setAllUserIncomeRecords(updatedIncomeRecords);
+        localStorage.setItem("allRecords",JSON.stringify(updatedRecords));
 
-        localStorage.setItem("allUserIncomeRecords",JSON.stringify(updatedIncomeRecords));
+        //handle and update allUserIncomeRecord if category is Income
+        if (oldRecord.category === newEditedRecord.category && oldRecord.category === "Income") {
+          const updatedIncomeRecords = allUserIncomeRecords.map((incomeRecord)=>{
+            if (incomeRecord.id === newEditedRecord.id) {
+              return newEditedRecord;
+            }
 
+            return incomeRecord;
+          })
 
+          setAllUserIncomeRecords(updatedIncomeRecords);
 
-        allUserExpenseRecords.map((expenseRecord, index)=>{
-          if (expenseRecord.id == newEditedRecord.id && expenseRecord.category == "Expense") {
-            allUserExpenseRecords.splice(index, 1, newEditedRecord);
-          }
+          localStorage.setItem("allUserIncomeRecords",JSON.stringify(updatedIncomeRecords));
+        }
 
-          if (expenseRecord.id == newEditedRecord.id && expenseRecord.category == "Income") {
-            allUserExpenseRecords.splice(index, 1);
+        //handle and update allUserExpenseRecord if category is Expense
+        if (oldRecord.category === newEditedRecord.category  && oldRecord.category === "Expense") {
+          const updatedExpenseRecords = allUserExpenseRecords.map((expenseRecord)=>{
+            if (expenseRecord.id === newEditedRecord.id) {
+              return newEditedRecord;
+            }
 
-            const updatedIncomeRecords = [...allUserIncomeRecords, newEditedRecord];
+            return expenseRecord;
+          })
 
-            setAllUserIncomeRecords(updatedIncomeRecords);
+          setAllUserExpenseRecords(updatedExpenseRecords);
 
-            localStorage.setItem("allUserIncomeRecords",JSON.stringify(updatedIncomeRecords));
-          }
-        })
+          localStorage.setItem("allUserExpenseRecords",JSON.stringify(updatedExpenseRecords));
+        }
 
-        const updatedExpenseRecords = [...allUserExpenseRecords];
+        //if category is changed from expense to income
+        if (oldRecord.category !== newEditedRecord.category  && newEditedRecord.category === "Income") {
 
-        setAllUserExpenseRecords(updatedExpenseRecords);
+          //remove the element from expense bcoz it is converted into Income
+          const updatedExpenseRecords = allUserExpenseRecords.filter((expenseRecord)=>{
+            return expenseRecord.id !== newEditedRecord.id;
+          })
+          setAllUserExpenseRecords(updatedExpenseRecords);
+          localStorage.setItem("allUserExpenseRecords",JSON.stringify(updatedExpenseRecords));
 
-        localStorage.setItem("allUserExpenseRecords", JSON.stringify(updatedExpenseRecords));
-      }
+          //add the element into incomeRecord
+          const updatedIncomeRecords = [...allUserIncomeRecords, newEditedRecord];
+          
+          setAllUserIncomeRecords(updatedIncomeRecords);
+          localStorage.setItem("allUserIncomeRecords",JSON.stringify(updatedIncomeRecords));
+        }
+
+        //if category is changed from income to expense
+        if (oldRecord.category !== newEditedRecord.category  && newEditedRecord.category === "Expense") {
+
+          //remove the element from expense bcoz it is converted into Income
+          const updatedIncomeRecords = allUserIncomeRecords.filter((incomeRecord)=>{
+            return incomeRecord.id !== newEditedRecord.id
+          })
+          setAllUserIncomeRecords(updatedIncomeRecords);
+          localStorage.setItem("allUserIncomeRecords",JSON.stringify(updatedIncomeRecords));
+
+          //add the element into incomeRecord
+          const updatedExpenseRecords = [...allUserExpenseRecords, newEditedRecord];
+          
+          setAllUserExpenseRecords(updatedExpenseRecords);
+          localStorage.setItem("allUserExpenseRecords",JSON.stringify(updatedExpenseRecords));
+        }
+        }
 
       setIsOverlayOpen(!isOverlayOpen);
     }
@@ -280,48 +315,28 @@ else {
 
             <div className="flex justify-between w-[216px] md:w-[312px]">
               <div className="flex gap-1">
-                {isAddClicked ? (
-                  <input
-                    type="radio"
-                    name="category"
-                    id="income"
-                    value="Income"
-                    checked={category == "Income"}
-                    onChange={handleCategoryChange}
-                  />
-                ) : (
-                  <input
-                    type="radio"
-                    name="category"
-                    id="income"
-                    value="Income"
-                    checked={editCategory == "Income"}
-                    onChange={handleEditCategoryChange}
-                  />
-                )}
+
+                <input
+                type="radio"
+                name="category"
+                id="income"
+                value="Income"
+                checked= {isAddClicked? (category == "Income") : (editCategory == "Income")}
+                onChange={isAddClicked? (handleCategoryChange) : (handleEditCategoryChange)}
+              />
                 <label htmlFor="income">Income</label>
               </div>
 
               <div className="flex gap-1">
-                {isAddClicked ? (
-                  <input
-                    type="radio"
-                    name="category"
-                    id="expense"
-                    value="Expense"
-                    checked={category == "Expense"}
-                    onChange={handleCategoryChange}
-                  />
-                ) : (
-                  <input
-                    type="radio"
-                    name="category"
-                    id="expense"
-                    value="Expense"
-                    checked={editCategory == "Expense"}
-                    onChange={handleEditCategoryChange}
-                  />
-                )}
+
+                <input
+                type="radio"
+                name="category"
+                id="expense"
+                value="Expense"
+                checked= {isAddClicked? (category == "Expense") : (editCategory == "Expense")}
+                onChange={isAddClicked? (handleCategoryChange) : (handleEditCategoryChange)}
+              />
                 <label htmlFor="expense">Expense</label>
               </div>
             </div>
@@ -331,106 +346,60 @@ else {
             <label htmlFor="title" className="font-bold text-blue-950">
               Title:
             </label>
-            {isAddClicked ? (
-              <input
+
+            <input
                 type="text"
                 name="title"
                 id="title"
                 placeholder="title"
                 className="text-center border-2 bg-blue-50 rounded-sm md:text-xl"
-                value={title}
-                onChange={handleTitleChange}
+                value={isAddClicked? (title) : (editTitle)}
+                onChange={isAddClicked? (handleTitleChange) : (handleEditTitleChange)}
               />
-            ) : (
-              <input
-                type="text"
-                name="title"
-                id="title"
-                placeholder="title"
-                className="text-center border-2 bg-blue-50 rounded-sm md:text-xl"
-                value={editTitle}
-                onChange={handleEditTitleChange}
-              />
-            )}
+
           </div>
 
           <div className="flex items-center justify-between gap-2 sm:gap-3 md:gap-4 lg:gap-5 xl:gap-6 2xl:gap-7 m-1.5">
             <label htmlFor="description" className="font-bold text-blue-950">
               Description:
             </label>
-            {isAddClicked ? (
-              <input
+            <input
                 type="text"
                 name="description"
                 id="description"
                 placeholder="description"
                 className="text-center border-2 bg-blue-50 rounded-sm md:text-xl"
-                value={description}
-                onChange={handleDescriptionChange}
+                value={isAddClicked? (description) : (editDescription)}
+                onChange={isAddClicked? (handleDescriptionChange) : (handleEditDescriptionChange)}
               />
-            ) : (
-              <input
-                type="text"
-                name="description"
-                id="description"
-                placeholder="description"
-                className="text-center border-2 bg-blue-50 rounded-sm md:text-xl"
-                value={editDescription}
-                onChange={handleEditDescriptionChange}
-              />
-            )}
           </div>
 
           <div className="flex items-center justify-between gap-2 sm:gap-3 md:gap-4 lg:gap-5 xl:gap-6 2xl:gap-7 m-1.5">
             <label htmlFor="amount" className="font-bold text-blue-950">
               Amount:
             </label>
-            {isAddClicked ? (
-              <input
+            <input
                 type="number"
                 name="amount"
                 id="amount"
-                placeholder="amount"
                 className="text-center border-2 bg-blue-50 rounded-sm md:text-xl"
-                value={amount}
-                onChange={handleAmountChange}
+                value={isAddClicked? (amount) : (editAmount)}
+                onChange={isAddClicked? (handleAmountChange) : (handleEditAmountChange)}
               />
-            ) : (
-              <input
-                type="number"
-                name="amount"
-                id="amount"
-                placeholder="amount"
-                className="text-center border-2 bg-blue-50 rounded-sm md:text-xl"
-                value={editAmount}
-                onChange={handleEditAmountChange}
-              />
-            )}
           </div>
 
           <div className="flex items-center justify-between gap-2 sm:gap-3 md:gap-4 lg:gap-5 xl:gap-6 2xl:gap-7 m-1.5">
             <label htmlFor="date" className="font-bold text-blue-950">
               Date:
             </label>
-            {isAddClicked ? (
-              <input
+            <input
                 type="date"
                 name="date"
                 id="date"
                 className="w-[216px] sm:w-[252.8px] md:w-[312px] border-2 bg-blue-50 rounded-sm md:text-xl"
-                value={date}
-                onChange={handleDateChange}
+                value={isAddClicked? (date) : (editDate)}
+                onChange={isAddClicked? (handleDateChange) : (handleEditDateChange)}
               />
-            ) : (
-              <input
-                type="date"
-                name="date"
-                id="date"
-                className="w-[216px] sm:w-[252.8px] md:w-[312px] border-2 bg-blue-50 rounded-sm md:text-xl"
-                value={editDate}
-                onChange={handleEditDateChange}
-              />
-            )}
           </div>
         </div>
 
