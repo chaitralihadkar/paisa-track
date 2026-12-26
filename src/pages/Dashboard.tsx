@@ -48,7 +48,7 @@ const Dashboard = () => {
   // }, []);
 
   return (
-    <div className="h-full sm:h-screen md:h-full flex flex-col gap-2 sm:gap-3 lg:gap-4 2xl:gap-5 justify-between px-2 py-2 md:px-4 md:py-4 xl:px-6 xl:py-6 2xl:px-8 2xl:py-8">
+    <div className="min-h-screen sm:h-screen md:h-full flex flex-col gap-2 sm:gap-3 lg:gap-4 2xl:gap-5 justify-between px-2 py-2 md:px-4 md:py-4 xl:px-6 xl:py-6 2xl:px-8 2xl:py-8">
       {/* div contianing other all divs */}
 
       <div className="flex flex-col gap-3">
