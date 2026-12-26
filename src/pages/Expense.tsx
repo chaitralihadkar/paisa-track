@@ -166,7 +166,7 @@ const Expense = () => {
               <td className="border-3 border-blue-900">{expenseRecord.description}</td>
               <td className="border-3 border-blue-900">
                 <div className="flex justify-center items-center gap-1">
-                        <span className="text-red-500 font-bold text-xl sm:text-2xl">-</span><span>{expenseRecord.amount}</span>
+                        <span className="text-red-500 font-bold text-xl sm:text-2xl">-</span><span>₹ {Number(expenseRecord.amount).toLocaleString("en-IN")}</span>
                       </div></td>
               <td className="border-3 border-blue-900">{expenseRecord.date}</td>
               <td className="border-3 border-blue-900">

@@ -70,7 +70,7 @@ const Dashboard = () => {
             Total Balance
           </div>
           <div className="text-sm sm:text-base md:text-xl lg:text-2xl xl:text-3xl 2xl:text-4xl">
-            {totalBalance}
+            ₹ {totalBalance.toLocaleString("en-IN")}
           </div>
         </div>
 
@@ -79,7 +79,7 @@ const Dashboard = () => {
             Total Income
           </div>
           <div className="text-sm sm:text-base md:text-xl lg:text-2xl xl:text-3xl 2xl:text-4xl flex items-center gap-1">
-            <span className="text-green-500 font-bold text-xl sm:text-2xl">+</span>{sumOfIncome}
+            <span className="text-green-500 font-bold text-xl sm:text-2xl">+</span>₹ {sumOfIncome.toLocaleString("en-IN")}
           </div>
         </div>
 
@@ -88,7 +88,7 @@ const Dashboard = () => {
             Total Expense
           </div>
           <div className="text-sm sm:text-base md:text-xl lg:text-2xl xl:text-3xl 2xl:text-4xl flex items-center gap-1">
-            <span className="text-red-500 font-bold text-xl sm:text-2xl">-</span>{sumOfExpense}
+            <span className="text-red-500 font-bold text-xl sm:text-2xl">-</span>₹ {sumOfExpense.toLocaleString("en-IN")}
           </div>
         </div>
 
@@ -106,16 +106,7 @@ const Dashboard = () => {
         <div className="flex flex-col text-sm sm:text-base md:text-lg lg:text-xl xl:text-2xl 2xl:text-3xl gap-2">
           <div className="flex flex-row justify-between font-bold">
             <div className="flex flex-row gap-2 text-blue-950">
-              <h2>Recent Transactions - </h2>
-              <span>
-                {localStorage.getItem("allRecords") === null || localStorage.getItem("allRecords") === "[]"
-                  ? (0)
-                  :
-                   (
-                    (allRecords.length <= 5) ? (allRecords.length) : (5)
-                    )}{" "}
-                records{" "}
-              </span>
+              <h2>Recent Transactions</h2>
             </div>
 
             {(localStorage.getItem("allRecords") === null || localStorage.getItem("allRecords") === "[]") ? (
@@ -172,12 +163,12 @@ const Dashboard = () => {
                       <div className="flex justify-center items-center gap-1">
                         {record.category == "Income" ? (
                           <>
-                          <span className="text-green-500 font-bold text-xl sm:text-2xl">+</span><span>{record.amount}</span>
+                          <span className="text-green-500 font-bold text-xl sm:text-2xl">+</span><span>₹ {Number(record.amount).toLocaleString("en-IN")}</span>
                           </>
                           
                         ) : (
                           <>
-                          <span className="text-red-500 font-bold text-xl sm:text-2xl">-</span><span>{record.amount}</span>
+                          <span className="text-red-500 font-bold text-xl sm:text-2xl">-</span><span>₹ {Number(record.amount).toLocaleString("en-IN")}</span>
                           </>
                           
                         )}
@@ -196,16 +187,7 @@ const Dashboard = () => {
         <div className="flex flex-col text-sm sm:text-base md:text-lg lg:text-xl xl:text-2xl 2xl:text-3xl gap-2">
           <div className="flex flex-row justify-between font-bold">
             <div className="flex flex-row gap-2 text-blue-950">
-              <h2>Recent Income Records - </h2>
-              <span>
-                {localStorage.getItem("allUserIncomeRecords") === null || localStorage.getItem("allUserIncomeRecords") === "[]"
-                  ? (0)
-                  :
-                   (
-                    (allIncomeRecords.length <= 5) ? (allIncomeRecords.length) : (5)
-                    )}{" "}
-                records{" "}
-              </span>
+              <h2>Recent Income Records</h2>
             </div>
 
             {(localStorage.getItem("allUserIncomeRecords") === null || localStorage.getItem("allUserIncomeRecords") === "[]") ? (
@@ -261,7 +243,7 @@ const Dashboard = () => {
                     </td>
                     <td className="border-3 border-blue-900">
                       <div className="flex justify-center items-center gap-1">
-                        <span className="text-green-500 font-bold text-xl sm:text-2xl">+</span><span>{incomeRecord.amount}</span>
+                        <span className="text-green-500 font-bold text-xl sm:text-2xl">+</span><span>₹ {Number(incomeRecord.amount).toLocaleString("en-IN")}</span>
                       </div>
                     </td>
                     <td className="border-3 border-blue-900">
@@ -277,18 +259,9 @@ const Dashboard = () => {
         <div className="flex flex-col text-sm sm:text-base md:text-lg lg:text-xl xl:text-2xl 2xl:text-3xl gap-2">
           {/* Recent expense record */}
           <div className="flex flex-row justify-between font-bold">
+
             <div className="flex flex-row gap-2 text-blue-950">
-              <h2>Recent Expense Records - </h2>
-              <span>
-                {/* checks whether there exits the key named "AllUserExpenseRecords" => (null) or is it empty => [] */}
-                {(localStorage.getItem("allUserExpenseRecords") === null || localStorage.getItem("allUserExpenseRecords") === "[]")
-                  ? (0)
-                  :
-                   (
-                    (allExpenseRecords.length <= 5) ? (allExpenseRecords.length) : (5)
-                    )}{" "}
-                records{" "}
-              </span>
+              <h2>Recent Expense Records</h2>
             </div>
 
             {(localStorage.getItem("allUserExpenseRecords") === null || localStorage.getItem("allUserExpenseRecords") === "[]") ? (
@@ -345,7 +318,7 @@ const Dashboard = () => {
                     </td>
                     <td className="border-3 border-blue-900">
                       <div className="flex justify-center items-center gap-1">
-                        <span className="text-red-500 font-bold text-xl sm:text-2xl">-</span><span>{expenseRecord.amount}</span>
+                        <span className="text-red-500 font-bold text-xl sm:text-2xl">-</span><span>₹ {Number(expenseRecord.amount).toLocaleString("en-IN")}</span>
                       </div>
                     </td>
                     <td className="border-3 border-blue-900">

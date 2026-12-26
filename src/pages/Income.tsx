@@ -185,7 +185,7 @@ const Income = () => {
                     </td>
                     <td className="border-3 border-blue-900">
                       <div className="flex justify-center items-center gap-1">
-                        <span className="text-green-500 font-bold text-xl sm:text-2xl">+</span><span>{incomeRecord.amount}</span>
+                        <span className="text-green-500 font-bold text-xl sm:text-2xl">+</span><span>₹ {Number(incomeRecord.amount).toLocaleString("en-IN")}</span>
                       </div>
                     </td>
                     <td className="border-3 border-blue-900">

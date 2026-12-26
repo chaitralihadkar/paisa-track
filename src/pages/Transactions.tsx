@@ -241,14 +241,14 @@ const Transactions = () => {
                             <span className="text-green-500 font-bold text-xl sm:text-2xl">
                               +
                             </span>
-                            <span>{record.amount}</span>
+                            <span>₹ {Number(record.amount).toLocaleString("en-IN")}</span>
                           </>
                         ) : (
                           <>
                             <span className="text-red-500 font-bold text-xl sm:text-2xl">
                               -
                             </span>
-                            <span>{record.amount}</span>
+                            <span>₹ {Number(record.amount).toLocaleString("en-IN")}</span>
                           </>
                         )}
                       </div>
