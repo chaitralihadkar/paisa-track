@@ -1,6 +1,12 @@
 import { useState } from "react";
 import AddUpdateIncome from "../components/AddUpdateIncome";
 import NoIncomeRecord from "./NoIncomeRecord";
+import { BarChart } from "@mui/x-charts/BarChart";
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sept", "Oct", "Nov", "Dec"];
+
+const valueFormatter = (value: number | null) =>
+  `₹${(value ?? 0).toLocaleString("en-IN")}`;
 
 const Income = () => {
 
@@ -11,6 +17,25 @@ const Income = () => {
   const [allUserIncomeRecords, setAllUserIncomeRecords] = useState<any[]>(JSON.parse(localStorage.getItem("allUserIncomeRecords") || "[]"));
 
   const [allRecords, setAllRecords] = useState<any[]>(JSON.parse(localStorage.getItem("allRecords") || "[]"));
+
+  const year = new Date().getFullYear();
+  const rows = MONTHS.map((month) => ({
+    month,
+    Income: 0,
+    Balance: 0,
+    Expense: 0,
+  }));
+
+  allRecords.forEach((record) => {
+    const date = new Date(record.date);
+    if (date.getFullYear() !== year) return;
+
+    const row = rows[date.getMonth()];
+    const category = record.category.toLowerCase();
+    if (category === "income") row.Income += Number(record.amount);
+    if (category === "expense") row.Expense += Number(record.amount);
+    row.Balance = row.Income - row.Expense;
+  });
 
   // Stores the selected income record (useful when edit button is clicked), null means no record is selected.
   const [selectedIncomeRecord, setSelectedIncomeRecord] = useState<any>(null);
@@ -94,7 +119,7 @@ const Income = () => {
         <div className="flex flex-col text-sm sm:text-base md:text-lg lg:text-xl xl:text-2xl 2xl:text-3xl gap-2 sm:gap-3 md:gap-4 lg:gap-5 xl:gap-6 2xl:gap-7 items-center">
           {/* All income records */}
           <div className="flex justify-between items-end font-bold text-blue-950 w-full">
-            <h2 className="text-sm sm:text-xl">All Income Records</h2>
+            <h1 className="text-sm sm:text-xl">All Income Records</h1>
 
             <div className="flex gap-2">
               <button onClick={handleAddButton}>
@@ -173,6 +198,40 @@ const Income = () => {
             />
             Add Income Record
           </button>
+
+          <div className="w-full border-2 border-blue-900 rounded-2xl bg-blue-50 p-2">
+            <h2 className="text-center font-semibold text-blue-900">
+              Income Record Report {year}
+            </h2>
+            <BarChart
+              dataset={rows}
+              xAxis={[
+                {
+                  dataKey: "month",
+                  tickLabelInterval: () => true,
+                  tickLabelStyle: { angle: -45, textAnchor: "end" },
+                  height: 50,
+                },
+              ]}
+              yAxis={[{ label: "Amount (₹)", width: 70 }]}
+              series={[
+                {
+                  dataKey: "Balance",
+                  label: "Total Balance",
+                  color: "blue",
+                  valueFormatter,
+                },
+                {
+                  dataKey: "Income",
+                  label: "Income",
+                  color: "#388e3c",
+                  valueFormatter,
+                },
+              ]}
+              height={300}
+            />
+          </div>
+
         </div>
       )}
 

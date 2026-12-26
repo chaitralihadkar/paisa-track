@@ -1,9 +1,27 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import AddUpdateTransaction from "../components/AddUpdateTransaction";
 import NoTransactionRecord from "./NoTransactionRecord";
+import { BarChart } from "@mui/x-charts/BarChart";
+
+const MONTHS = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sept",
+  "Oct",
+  "Nov",
+  "Dec",
+];
+
+const valueFormatter = (value: number | null) =>
+  `₹${(value ?? 0).toLocaleString("en-IN")}`;
 
 const Transactions = () => {
-
   // useEffect(()=>{
   //   const updatedSortedArray = allRecords.sort((a, b) => new Date(a.date) - new Date(b.date));
 
@@ -32,6 +50,25 @@ const Transactions = () => {
   const [allRecords, setAllRecords] = useState<any[]>(
     JSON.parse(localStorage.getItem("allRecords") || "[]"),
   );
+
+  const year = new Date().getFullYear();
+  const rows = MONTHS.map((month) => ({
+    month,
+    Income: 0,
+    Expense: 0,
+    Balance: 0,
+  }));
+
+  allRecords.forEach((record) => {
+    const date = new Date(record.date);
+    if (date.getFullYear() !== year) return;
+
+    const row = rows[date.getMonth()];
+    const category = record.category.toLowerCase();
+    if (category === "income") row.Income += Number(record.amount);
+    if (category === "expense") row.Expense += Number(record.amount);
+    row.Balance = row.Income - row.Expense;
+  });
 
   // Stores the selected record (useful when edit button is clicked), null means no record is selected.
   const [selectedRecord, setSelectedRecord] = useState<any>(null);
@@ -62,15 +99,15 @@ const Transactions = () => {
     setSelectedRecord(selectedItem);
   };
 
-   //delete specific element from array and show it on transaction page
+  //delete specific element from array and show it on transaction page
   function handleDeleteButton(index: number) {
     //the item which user want to delete , it's id is stored in "selectedId"
     const selectedId = allRecords[index].id;
 
     //filter method is used to filter out required elements, then the array is stored in updatedRecords, this helps to delete element with selectedId (reason for good practice : filter() creates a new array without modifying the original)
-    const updatedRecords = allRecords.filter((record)=>{
+    const updatedRecords = allRecords.filter((record) => {
       return record.id !== selectedId;
-    })
+    });
 
     //updates react state using setAllRecords so UI can re-render updated data (updatedRecords)
     setAllRecords(updatedRecords);
@@ -80,11 +117,12 @@ const Transactions = () => {
 
     //If the selected record which user deleted in transaction should be deleted in the other pages of income and expense, so for that, we have check the category of selected record, this checks for income record
     if (allRecords[index].category == "Income") {
-
       //filter method is used to filter out required elements, then the array is stored in updatedIncomeRecords, this helps to delete element with selectedId (reason for good practice : filter() creates a new array without modifying the original)
-      const updatedIncomeRecords = allUserIncomeRecords.filter((incomeRecord)=>{
-        return incomeRecord.id !== selectedId;
-      })
+      const updatedIncomeRecords = allUserIncomeRecords.filter(
+        (incomeRecord) => {
+          return incomeRecord.id !== selectedId;
+        },
+      );
 
       //updates react state using setAllUserIncomeRecords so UI can re-render updated data (updatedIncomeRecords)
       setAllUserIncomeRecords(updatedIncomeRecords);
@@ -96,11 +134,13 @@ const Transactions = () => {
       );
     }
     //if category is expense
-    else{
+    else {
       //filter method is used to filter out required elements, then the array is stored in updatedExpenseRecords, this helps to delete element with selectedId (reason for good practice : filter() creates a new array without modifying the original)
-       const updatedExpenseRecords = allUserExpenseRecords.filter((expenseRecord)=>{
-        return expenseRecord.id !== selectedId;
-      })
+      const updatedExpenseRecords = allUserExpenseRecords.filter(
+        (expenseRecord) => {
+          return expenseRecord.id !== selectedId;
+        },
+      );
 
       //updates react state using setAllUserExpenseRecords so UI can re-render updated data (updatedExpenseRecords)
       setAllUserExpenseRecords(updatedExpenseRecords);
@@ -118,100 +158,150 @@ const Transactions = () => {
       {/* check for data in allRecords, if it's empty, show NoTransationRecord page else show Income page */}
       {allRecords.length === 0 ? (
         // Passes data and their state update function to NoTransactionRecord component using props (Parent-to-Child communication)
-        <NoTransactionRecord allRecords= {allRecords} setAllRecords={setAllRecords} allUserExpenseRecords={allUserExpenseRecords} setAllUserExpenseRecords={setAllUserExpenseRecords} allUserIncomeRecords={allUserIncomeRecords} setAllUserIncomeRecords={setAllUserIncomeRecords}/>
+        <NoTransactionRecord
+          allRecords={allRecords}
+          setAllRecords={setAllRecords}
+          allUserExpenseRecords={allUserExpenseRecords}
+          setAllUserExpenseRecords={setAllUserExpenseRecords}
+          allUserIncomeRecords={allUserIncomeRecords}
+          setAllUserIncomeRecords={setAllUserIncomeRecords}
+        />
       ) : (
         <div className="flex flex-col text-sm sm:text-base md:text-lg lg:text-xl xl:text-2xl 2xl:text-3xl gap-2 sm:gap-3 md:gap-4 lg:gap-5 xl:gap-6 2xl:gap-7 items-center">
-        {/* All transactions records */}
-        <div className="flex justify-between items-end font-bold text-blue-950 w-full">
-          <h2 className="text-sm sm:text-xl">All Transactions</h2>
-          <div className="flex gap-2">
-            <button onClick={handleAddButton}>
-              <img
-                src="src/assets/add.png"
-                alt="Add"
-                className="w-5 sm:w-6 md:w-7 lg:w-8 xl:w-9 2xl:w-10 rounded-full"
-              />
-            </button>
+          {/* All transactions records */}
+          <div className="flex justify-between items-end font-bold text-blue-950 w-full">
+            <h1 className="text-sm sm:text-xl">All Transactions</h1>
+            <div className="flex gap-2">
+              <button onClick={handleAddButton}>
+                <img
+                  src="src/assets/add.png"
+                  alt="Add"
+                  className="w-5 sm:w-6 md:w-7 lg:w-8 xl:w-9 2xl:w-10 rounded-full"
+                />
+              </button>
 
-            <span className="px-1.5 border-3 border-blue-900 rounded-full bg-blue-50">
-              {allRecords.length} transactions
-            </span>
+              <span className="px-1.5 border-3 border-blue-900 rounded-full bg-blue-50">
+                {allRecords.length} transactions
+              </span>
+            </div>
           </div>
-        </div>
 
-        <table className=" w-full text-sm sm:text-xl text-center border-3 border-blue-900 rounded-xl bg-blue-50">
-          <thead>
-            <tr className="border-3 border-blue-900">
-              <th className="border-3 border-blue-900">Category</th>
-              <th className="border-3 border-blue-900">Title</th>
-              <th className="border-3 border-blue-900">Description</th>
-              <th className="border-3 border-blue-900">Amount</th>
-              <th className="border-3 border-blue-900">Date</th>
-              <th className="border-3 border-blue-900">Action</th>
-            </tr>
-          </thead>
+          <table className=" w-full text-sm sm:text-xl text-center border-3 border-blue-900 rounded-xl bg-blue-50">
+            <thead>
+              <tr className="border-3 border-blue-900">
+                <th className="border-3 border-blue-900">Category</th>
+                <th className="border-3 border-blue-900">Title</th>
+                <th className="border-3 border-blue-900">Description</th>
+                <th className="border-3 border-blue-900">Amount</th>
+                <th className="border-3 border-blue-900">Date</th>
+                <th className="border-3 border-blue-900">Action</th>
+              </tr>
+            </thead>
 
-          <tbody>
-            {allRecords.map((record, index) => {
-              return (
-                <tr key={record.id}>
-                  <td className="border-3 border-blue-900">
-                    {record.category}
-                  </td>
-                  <td className="border-3 border-blue-900">{record.title}</td>
-                  <td className="border-3 border-blue-900">
-                    {record.description}
-                  </td>
-                  <td className="border-3 border-blue-900">
-                    <div className="flex justify-center items-center gap-1">
+            <tbody>
+              {allRecords.map((record, index) => {
+                return (
+                  <tr key={record.id}>
+                    <td className="border-3 border-blue-900">
+                      {record.category}
+                    </td>
+                    <td className="border-3 border-blue-900">{record.title}</td>
+                    <td className="border-3 border-blue-900">
+                      {record.description}
+                    </td>
+                    <td className="border-3 border-blue-900">
+                      <div className="flex justify-center items-center gap-1">
                         {record.category == "Income" ? (
                           <>
-                          <span className="text-green-500 font-bold text-xl sm:text-2xl">+</span><span>{record.amount}</span>
+                            <span className="text-green-500 font-bold text-xl sm:text-2xl">
+                              +
+                            </span>
+                            <span>{record.amount}</span>
                           </>
-                          
                         ) : (
                           <>
-                          <span className="text-red-500 font-bold text-xl sm:text-2xl">-</span><span>{record.amount}</span>
+                            <span className="text-red-500 font-bold text-xl sm:text-2xl">
+                              -
+                            </span>
+                            <span>{record.amount}</span>
                           </>
-                          
                         )}
                       </div>
-                  </td>
-                  <td className="border-3 border-blue-900">{record.date}</td>
-                  <td className="border-3 border-blue-900">
-                    <div className="flex justify-evenly">
-                      <button
-                        onClick={() => handleUpdateButton(index)}
-                        className="flex  gap-1 rounded-xl px-1 my-1 bg-blue-100 border-2 border-blue-600 text-blue-600"
-                      >
-                        Edit
-                      </button>
-                      <button
-                        onClick={() => handleDeleteButton(index)}
-                        className="rounded-xl px-1 my-1 bg-red-100 border-2 border-red-600 text-red-600"
-                      >
-                        Delete
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+                    </td>
+                    <td className="border-3 border-blue-900">{record.date}</td>
+                    <td className="border-3 border-blue-900">
+                      <div className="flex justify-evenly">
+                        <button
+                          onClick={() => handleUpdateButton(index)}
+                          className="flex  gap-1 rounded-xl px-1 my-1 bg-blue-100 border-2 border-blue-600 text-blue-600"
+                        >
+                          Edit
+                        </button>
+                        <button
+                          onClick={() => handleDeleteButton(index)}
+                          className="rounded-xl px-1 my-1 bg-red-100 border-2 border-red-600 text-red-600"
+                        >
+                          Delete
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
 
-        <button
-          onClick={handleAddButton}
-          className="w-fit flex gap-1.5 px-3 py-1 border-3 border-blue-900 rounded-full bg-blue-50 font-bold text-blue-950"
-        >
-          <img
-            src="src/assets/plus.png"
-            alt="Add"
-            className="w-5 sm:w-6 md:w-7 lg:w-8 xl:w-9 2xl:w-10 rounded-full"
-          />
-          Add Transaction
-        </button>
-      </div>
+          <button
+            onClick={handleAddButton}
+            className="w-fit flex gap-1.5 px-3 py-1 border-3 border-blue-900 rounded-full bg-blue-50 font-bold text-blue-950"
+          >
+            <img
+              src="src/assets/plus.png"
+              alt="Add"
+              className="w-5 sm:w-6 md:w-7 lg:w-8 xl:w-9 2xl:w-10 rounded-full"
+            />
+            Add Transaction
+          </button>
+
+          <div className="w-full border-2 border-blue-900 rounded-2xl bg-blue-50 p-2">
+            <h2 className="text-center font-semibold text-blue-900">
+              Transaction Report {year}
+            </h2>
+            <BarChart
+              dataset={rows}
+              xAxis={[
+                {
+                  dataKey: "month",
+                  tickLabelInterval: () => true,
+                  tickLabelStyle: { angle: -45, textAnchor: "end" },
+                  height: 50,
+                },
+              ]}
+              yAxis={[{ label: "Amount (₹)", width: 70 }]}
+              series={[
+                {
+                  dataKey: "Balance",
+                  label: "Total Balance",
+                  color: "blue",
+                  valueFormatter,
+                },
+                {
+                  dataKey: "Income",
+                  label: "Income",
+                  color: "#388e3c",
+                  valueFormatter,
+                },
+                {
+                  dataKey: "Expense",
+                  label: "Expense",
+                  color: "#f4511e",
+                  valueFormatter,
+                },
+              ]}
+              height={300}
+            />
+          </div>
+        </div>
       )}
 
       {isOverlayOpen && (
