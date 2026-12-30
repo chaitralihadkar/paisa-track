@@ -1,162 +1,209 @@
-import { useState } from "react";
+import { useState, type ChangeEvent, type SubmitEvent } from "react";
 import { v4 as uuidv4 } from "uuid";
+import type { IAddUpdateIncomeProps, IIncomeRecord, ITransactionRecord } from "./Interfaces";
 
 const AddUpdateIncome = ({
   isOverlayOpen,
   setIsOverlayOpen,
   isAddClicked,
+  allRecords,
+  setAllRecords,
   setAllUserIncomeRecords,
   allUserIncomeRecords,
   selectedIncomeRecord,
-}) => {
+}: IAddUpdateIncomeProps) => {
 
-  const [allRecords, setAllRecords] = useState<any[]>(JSON.parse(localStorage.getItem("allRecords") || "[]"));
+  // const [allRecords, setAllRecords] = useState<ITransactionRecord[]>(JSON.parse(localStorage.getItem("allRecords") || "[]"));
 
   //for add section
   const [title, setTitle] = useState<string>("");
   const [description, setDescription] = useState<string>("");
-  const [amount, setAmount] = useState<number>(0);
+  const [amount, setAmount] = useState<number | "">("");
   const [date, setDate] = useState<string>(new Date().toLocaleDateString("en-CA"));
 
   //for edit section
-  const [editTitle, setEditTitle] = useState<any>(
-    isAddClicked ? null : selectedIncomeRecord.title,
+  const [editTitle, setEditTitle] = useState<string>(
+    selectedIncomeRecord?.title ?? "",
   );
-  const [editDescription, setEditDescription] = useState<any>(
-    isAddClicked ? null : selectedIncomeRecord.description,
+  const [editDescription, setEditDescription] = useState<string>(
+    selectedIncomeRecord?.description ?? "",
   );
-  const [editAmount, setEditAmount] = useState<any>(
-    isAddClicked ? null : selectedIncomeRecord.amount,
+  const [editAmount, setEditAmount] = useState<number | "">(
+    selectedIncomeRecord?.amount ?? "",
   );
-  const [editDate, setEditDate] = useState<any>(
-    isAddClicked ? null : selectedIncomeRecord.date,
+  const [editDate, setEditDate] = useState<string>(
+    selectedIncomeRecord?.date ?? new Date().toLocaleDateString("en-CA"),
   );
 
-  const handleTitleChange = (event: any) => {
+  const handleTitleChange = (event: ChangeEvent<HTMLInputElement>) => {
     setTitle(event.target.value);
-    // setAnyEmptyInputFields(false);
   };
-  const handleDescriptionChange = (event: any) => {
+  const handleDescriptionChange = (event: ChangeEvent<HTMLInputElement>) => {
     setDescription(event.target.value);
-    // setAnyEmptyInputFields(false);
   };
-  const handleAmountChange = (event: any) => {
-    setAmount(event.target.value);
-    // setAnyEmptyInputFields(false);
+  const handleAmountChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const value = event.target.value
+    setAmount(value === "" ? "" : Number(value));
   };
-  const handleDateChange = (event: any) => {
+  const handleDateChange = (event: ChangeEvent<HTMLInputElement>) => {
     setDate(event.target.value);
-    // setAnyEmptyInputFields(false);
   };
 
-  const handleEditTitleChange = (event: any) => {
+  const handleEditTitleChange = (event: ChangeEvent<HTMLInputElement>) => {
     setEditTitle(event.target.value);
-    // setAnyEmptyInputFields(false);
   };
 
-  const handleEditDescriptionChange = (event: any) => {
+  const handleEditDescriptionChange = (event: ChangeEvent<HTMLInputElement>) => {
     setEditDescription(event.target.value);
-    // setAnyEmptyInputFields(false);
   };
 
-  const handleEditAmountChange = (event: any) => {
-    setEditAmount(event.target.value);
-    // setAnyEmptyInputFields(false);
+  const handleEditAmountChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const value = event.target.value
+    setEditAmount(value === "" ? "" : Number(value));
   };
 
-  const handleEditDateChange = (event: any) => {
+  const handleEditDateChange = (event: ChangeEvent<HTMLInputElement>) => {
     setEditDate(event.target.value);
-    // setAnyEmptyInputFields(false);
   };
 
+  function saveRecords(incomes: IIncomeRecord[], records: ITransactionRecord[]){
+    setAllUserIncomeRecords(incomes);
+    setAllRecords(records);
+
+    localStorage.setItem("allUserIncomeRecords",JSON.stringify(incomes));
+    localStorage.setItem("allRecords",JSON.stringify(records));
+  }
+  
   function handleAddSubmitButton() {
+    const newIncomeRecord: IIncomeRecord = {
+      id: uuidv4(),
+      category: "Income",
+      title: title,
+      description: description || "-",
+      amount: Number(amount),
+      date: date,
+    }
+
+    saveRecords([...allUserIncomeRecords, newIncomeRecord], [...allRecords, newIncomeRecord]);
+
+    setIsOverlayOpen(!isOverlayOpen);
+  }
+
+  // function handleAddSubmitButton() {
     
-        //New User Income Record : new income record data entered by user
-        const newIncomeRecord = {
-          id: uuidv4(),
-          category: "Income",
-          title: title,
-          description: description || "-",
-          amount: amount,
-          date: date,
-        };
+  //       //New User Income Record : new income record data entered by user
+  //       const newIncomeRecord = {
+  //         id: uuidv4(),
+  //         category: "Income",
+  //         title: title,
+  //         description: description || "-",
+  //         amount: amount,
+  //         date: date,
+  //       };
 
-        //copies existing income records from allUserIncomeRecords and stores it in updatedIncomeRecords
-        const updatedIncomeRecords = [...allUserIncomeRecords];
+  //       //copies existing income records from allUserIncomeRecords and stores it in updatedIncomeRecords
+  //       const updatedIncomeRecords = [...allUserIncomeRecords];
 
-        //add new income record entered by user (newIncomeRecord) at end of updatedIncomeRecords
-        updatedIncomeRecords.push(newIncomeRecord);
+  //       //add new income record entered by user (newIncomeRecord) at end of updatedIncomeRecords
+  //       updatedIncomeRecords.push(newIncomeRecord);
 
-        //updates react state using setAllUserIncomeRecords so UI can re-render updated income record (updatedIncomeRecords)
-        setAllUserIncomeRecords(updatedIncomeRecords);
+  //       //updates react state using setAllUserIncomeRecords so UI can re-render updated income record (updatedIncomeRecords)
+  //       setAllUserIncomeRecords(updatedIncomeRecords);
 
-        //stringifies and saves updated array (updatedIncomeRecords) permanently in browser's localStorage key named "allUserIncomeRecords" until removed
-        localStorage.setItem(
-          "allUserIncomeRecords",
-          JSON.stringify(updatedIncomeRecords),
-        );
+  //       //stringifies and saves updated array (updatedIncomeRecords) permanently in browser's localStorage key named "allUserIncomeRecords" until removed
+  //       localStorage.setItem(
+  //         "allUserIncomeRecords",
+  //         JSON.stringify(updatedIncomeRecords),
+  //       );
 
-        //makes changes in allRecords eventually
-        const updatedRecords = [...allRecords, newIncomeRecord];
+  //       //makes changes in allRecords eventually
+  //       const updatedRecords = [...allRecords, newIncomeRecord];
 
-        setAllRecords(updatedRecords);
+  //       setAllRecords(updatedRecords);
 
-        localStorage.setItem("allRecords", JSON.stringify(updatedRecords));
+  //       localStorage.setItem("allRecords", JSON.stringify(updatedRecords));
 
-        //setIsOverlayOpen is false to close AddUpdateIncome component
-        setIsOverlayOpen(!isOverlayOpen);
-      }
+  //       //setIsOverlayOpen is false to close AddUpdateIncome component
+  //       setIsOverlayOpen(!isOverlayOpen);
+  //     }
 
-      function handleEditSubmitButton(){
+  function handleEditSubmitButton(){
+    if (selectedIncomeRecord === null) {
+      return
+    }
 
-        const newEditIncomeRecord = {
-          id: selectedIncomeRecord?.id,
-          category: "Income",
-          title: editTitle,
-          description: editDescription || "-",
-          amount: editAmount,
-          date: editDate,
-        };
+    const editedIncomeRecord : IIncomeRecord = {
+      id: selectedIncomeRecord?.id,
+      category: "Income",
+      title: editTitle,
+      description: editDescription || "-",
+      amount: Number(editAmount),
+      date: editDate,
+    }
 
-        const updatedIncomeRecords =  allUserIncomeRecords.map((incomeRecord)=>{
-          if (incomeRecord.id ===  newEditIncomeRecord.id) {
-            return newEditIncomeRecord;
-          } 
-            return incomeRecord;
-        })
+    const updatedIncomeRecord = allUserIncomeRecords.map((incomeRecord) => {
+      return editedIncomeRecord.id === incomeRecord.id ? editedIncomeRecord : incomeRecord;
+    })
 
-        //updates react state using setAllUserIncomeRecords so UI can re-render updated income record (updatedIncomeRecords)
-        setAllUserIncomeRecords(updatedIncomeRecords);
+    const updatedRecord = allRecords.map((record) => {
+      return editedIncomeRecord.id === record.id ? editedIncomeRecord : record;
+    })
 
-        //stringifies and saves updated array (updatedIncomeRecords) permanently in browser's localStorage key named "allUserIncomeRecords" until removed
-        localStorage.setItem(
-          "allUserIncomeRecords",
-          JSON.stringify(updatedIncomeRecords),
-        );
+    saveRecords(updatedIncomeRecord, updatedRecord);
 
-        //updates the data in allRecords
-        const updatedRecords = allRecords.map((record:any) => {
-          if (newEditIncomeRecord.id === record.id) {
-            return newEditIncomeRecord;
-          }
+    setIsOverlayOpen(!isOverlayOpen);
+  }
 
-          return record;
-        });
+      // function handleEditSubmitButton(){
 
-        //updates react state using setAllUserExpenseRecords so UI can re-render updated expense record (updatedExpenseRecords)
-        setAllRecords(updatedRecords);
+      //   const newEditIncomeRecord = {
+      //     id: selectedIncomeRecord?.id,
+      //     category: "Income",
+      //     title: editTitle,
+      //     description: editDescription || "-",
+      //     amount: editAmount,
+      //     date: editDate,
+      //   };
 
-        //stringifies and saves updated array (updatedExpenseRecords) permanently in browser's localStorage key named "allUserExpenseRecords" until removed
-        localStorage.setItem(
-          "allRecords",
-          JSON.stringify(updatedRecords),
-        );
+      //   const updatedIncomeRecords =  allUserIncomeRecords.map((incomeRecord)=>{
+      //     if (incomeRecord.id ===  newEditIncomeRecord.id) {
+      //       return newEditIncomeRecord;
+      //     } 
+      //       return incomeRecord;
+      //   })
 
-        //setIsOverlayOpen is false to close AddUpdateIncome component
-        setIsOverlayOpen(!isOverlayOpen);
-      }
+      //   //updates react state using setAllUserIncomeRecords so UI can re-render updated income record (updatedIncomeRecords)
+      //   setAllUserIncomeRecords(updatedIncomeRecords);
 
-      function handleSubmit(event) {
+      //   //stringifies and saves updated array (updatedIncomeRecords) permanently in browser's localStorage key named "allUserIncomeRecords" until removed
+      //   localStorage.setItem(
+      //     "allUserIncomeRecords",
+      //     JSON.stringify(updatedIncomeRecords),
+      //   );
+
+      //   //updates the data in allRecords
+      //   const updatedRecords = allRecords.map((record:any) => {
+      //     if (newEditIncomeRecord.id === record.id) {
+      //       return newEditIncomeRecord;
+      //     }
+
+      //     return record;
+      //   });
+
+      //   //updates react state using setAllUserExpenseRecords so UI can re-render updated expense record (updatedExpenseRecords)
+      //   setAllRecords(updatedRecords);
+
+      //   //stringifies and saves updated array (updatedExpenseRecords) permanently in browser's localStorage key named "allUserExpenseRecords" until removed
+      //   localStorage.setItem(
+      //     "allRecords",
+      //     JSON.stringify(updatedRecords),
+      //   );
+
+      //   //setIsOverlayOpen is false to close AddUpdateIncome component
+      //   setIsOverlayOpen(!isOverlayOpen);
+      // }
+
+      function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
         event.preventDefault();
         isAddClicked ? handleAddSubmitButton() :      handleEditSubmitButton();
       }
@@ -168,7 +215,7 @@ const AddUpdateIncome = ({
       <form onSubmit={handleSubmit} className="relative flex flex-col items-center text-sm sm:text-base md:text-lg lg:text-xl xl:text-2xl 2xl:text-3xl gap-2 md:gap-3  border-2 border-blue-900 rounded-2xl bg-blue-50 m-2 py-5">
         <h1 className="font-bold text-blue-950 text-xl md:text-3xl px-3">
           {" "}
-          {isAddClicked ? "Add new" : "Update"} income record
+          {isAddClicked ? "Add" : "Update"} income record
         </h1>
 
         <div className="px-3">
@@ -221,6 +268,7 @@ const AddUpdateIncome = ({
                 type="number"
                 name="amount"
                 id="amount"
+                placeholder="amount"
                 className="text-center border-2 bg-blue-50 rounded-sm md:text-xl"
                 value={isAddClicked? (amount) : (editAmount)}
                 onChange={isAddClicked? (handleAmountChange) : (handleEditAmountChange)}
@@ -251,14 +299,14 @@ const AddUpdateIncome = ({
             type="submit"
               className="rounded-xl px-2 bg-blue-900 text-white text-base my-2 md:text-xl border-2 border-black"
             >
-              {isAddClicked ? "Add new" : "Update"} income record
+              {isAddClicked ? "Add" : "Update"} income record
             </button>
           ) : (
             <button
             type="submit"
               className="rounded-xl px-2 bg-blue-900 text-white text-base my-2 md:text-xl border-2 border-black"
             >
-              {isAddClicked ? "Add new" : "Update"} income record
+              {isAddClicked ? "Add" : "Update"} income record
             </button>
           )}
 

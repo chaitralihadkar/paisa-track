@@ -1,18 +1,19 @@
 import { useNavigate } from "react-router-dom";
+import type { IExpenseRecord, IIncomeRecord, ITransactionRecord } from "../components/Interfaces";
 
 const Dashboard = () => {
   const navigate = useNavigate();
 
-  const allIncomeRecords = JSON.parse(localStorage.getItem("allUserIncomeRecords") || "[]");
-  const allExpenseRecords = JSON.parse(localStorage.getItem("allUserExpenseRecords") || "[]");
-  const allRecords = JSON.parse(localStorage.getItem("allRecords") || "[]");
+  const allIncomeRecords : IIncomeRecord[] = JSON.parse(localStorage.getItem("allUserIncomeRecords") || "[]");
+  const allExpenseRecords : IExpenseRecord[] = JSON.parse(localStorage.getItem("allUserExpenseRecords") || "[]");
+  const allRecords : ITransactionRecord[] = JSON.parse(localStorage.getItem("allRecords") || "[]");
 
   //initialVal is 0 , it is passed to reduce method for default prevVal;
   const initialVal = 0;
 
   //Total Income calculation
   // first using map method to get specific amount of objects and convert into Number data type so we can easily get sum of two numbers and not strings, then using reduce method to get sum
-  const convertedIncomemount = allIncomeRecords.map((incomeRecord)=>{
+  const convertedIncomemount = allIncomeRecords.map((incomeRecord:IIncomeRecord)=>{
     return Number(incomeRecord.amount)
   });
   //secondly , using reduce method to get sum of converted values (Number data type)
@@ -23,7 +24,7 @@ const Dashboard = () => {
 
   //Total Expense calculation
   // first using map method to get specific amount of objects and convert into Number data type so we can easily get sum of two numbers and not strings, then using reduce method to get sum
-  const convertedExpenseAmount = allExpenseRecords.map((expenseRecord)=>{
+  const convertedExpenseAmount = allExpenseRecords.map((expenseRecord:IExpenseRecord)=>{
     return Number(expenseRecord.amount);
   })
   //secondly , using reduce method to get sum of converted values (Number data type)
@@ -48,7 +49,7 @@ const Dashboard = () => {
   // }, []);
 
   return (
-    <div className="min-h-screen sm:h-screen md:h-full flex flex-col gap-2 sm:gap-3 lg:gap-4 2xl:gap-5 justify-between px-2 py-2 md:px-4 md:py-4 xl:px-6 xl:py-6 2xl:px-8 2xl:py-8">
+    <div className="min-h-screen flex flex-col gap-2 sm:gap-3 lg:gap-4 2xl:gap-5 justify-between px-2 py-2 md:px-4 md:py-4 xl:px-6 xl:py-6 2xl:px-8 2xl:py-8">
       {/* div contianing other all divs */}
 
       <div className="flex flex-col gap-3">
@@ -109,25 +110,10 @@ const Dashboard = () => {
               <h2>Recent Transactions</h2>
             </div>
 
-            {(localStorage.getItem("allRecords") === null || localStorage.getItem("allRecords") === "[]") ? (
-              <button
-                onClick={() => navigate("/transactions")}
-                className="border-2 rounded-xl px-1.5 bg-blue-50"
-              >
-                {(localStorage.getItem("allRecords") === null || localStorage.getItem("allRecords") === "[]")
-                  ? "Add"
-                  : "See all"}
-              </button>
-            ) : (
-              <button
-                onClick={() => navigate("/transactions")}
-                className="border-2 rounded-xl px-1.5 bg-blue-50"
-              >
-                {localStorage.getItem("allRecords") === null || localStorage.getItem("allRecords") === "[]"
-                  ? "Add"
-                  : "See all"}
-              </button>
-            )}
+            <button onClick={() => navigate("/transactions")} className="border-2 rounded-xl px-1.5 bg-blue-50">
+              {allRecords.length === 0 ? "Add" : "See all"}
+            </button>
+
           </div>
 
           <table className="text-sm md:text-xl text-center border-3 border-blue-900 rounded-xl bg-blue-50">
@@ -150,7 +136,8 @@ const Dashboard = () => {
             )}
 
             <tbody>
-             {allRecords.slice(0, 5).map((record) => {
+              {/* Get the latest 5 transactions and reverse their order to display the newest transaction first. */}
+             {allRecords.slice(-5).reverse().map((record: ITransactionRecord) => {
                 return (
                   <tr key={record.id}>
                     <td className="border-3 border-blue-900">
@@ -190,25 +177,10 @@ const Dashboard = () => {
               <h2>Recent Income Records</h2>
             </div>
 
-            {(localStorage.getItem("allUserIncomeRecords") === null || localStorage.getItem("allUserIncomeRecords") === "[]") ? (
-              <button
-                onClick={() => navigate("/income")}
-                className="border-2 rounded-xl px-1.5 bg-blue-50"
-              >
-                {(localStorage.getItem("allUserIncomeRecords") === null || localStorage.getItem("allUserIncomeRecords") === "[]")
-                  ? "Add"
-                  : "See all"}
-              </button>
-            ) : (
-              <button
-                onClick={() => navigate("/income")}
-                className="border-2 rounded-xl px-1.5 bg-blue-50"
-              >
-                {localStorage.getItem("allUserIncomeRecords") === null || localStorage.getItem("allUserIncomeRecords") === "[]"
-                  ? "Add"
-                  : "See all"}
-              </button>
-            )}
+            <button onClick={() => navigate("/income")} className="border-2 rounded-xl px-1.5 bg-blue-50">
+              {allIncomeRecords.length === 0 ? "Add" : "See all"}
+            </button>
+
           </div>
 
           <table className="text-sm md:text-xl text-center border-3 border-blue-900 rounded-xl bg-blue-50">
@@ -232,7 +204,7 @@ const Dashboard = () => {
             
 
             <tbody>
-              {allIncomeRecords.slice(0, 5).map((incomeRecord) => {
+              {allIncomeRecords.slice(-5).reverse().map((incomeRecord:IIncomeRecord) => {
                 return (
                   <tr key={incomeRecord.id}>
                     <td className="border-3 border-blue-900">
@@ -264,25 +236,9 @@ const Dashboard = () => {
               <h2>Recent Expense Records</h2>
             </div>
 
-            {(localStorage.getItem("allUserExpenseRecords") === null || localStorage.getItem("allUserExpenseRecords") === "[]") ? (
-              <button
-                onClick={() => navigate("/expense")}
-                className="border-2 rounded-xl px-1.5 bg-blue-50"
-              >
-                {(localStorage.getItem("allUserExpenseRecords") === null || localStorage.getItem("allUserExpenseRecords") === "[]")
-                  ? "Add"
-                  : "See all"}
-              </button>
-            ) : (
-              <button
-                onClick={() => navigate("/expense")}
-                className="border-2 rounded-xl px-1.5 bg-blue-50"
-              >
-                {(localStorage.getItem("allUserExpenseRecords") === null || localStorage.getItem("allUserExpenseRecords") === "[]")
-                  ? "Add"
-                  : "See all"}
-              </button>
-            )}
+            <button onClick={() => navigate("/expense")} className="border-2 rounded-xl px-1.5 bg-blue-50">
+              {allExpenseRecords.length === 0 ? "Add" : "See all"}
+            </button>
           </div>
 
           <table className="text-sm md:text-xl text-center border-3 border-blue-900 rounded-xl bg-blue-50">
@@ -307,7 +263,7 @@ const Dashboard = () => {
             
 
             <tbody>
-              {allExpenseRecords.slice(0, 5).map((expenseRecord) => {
+              {allExpenseRecords.slice(-5).reverse().map((expenseRecord:IExpenseRecord) => {
                 return (
                   <tr key={expenseRecord.id}>
                     <td className="border-3 border-blue-900">

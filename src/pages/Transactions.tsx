@@ -2,9 +2,10 @@ import { useState } from "react";
 import AddUpdateTransaction from "../components/AddUpdateTransaction";
 import NoTransactionRecord from "./NoTransactionRecord";
 import { BarChart } from "@mui/x-charts/BarChart";
+import type { ITransactionRecord, IExpenseRecord, IIncomeRecord } from "../components/Interfaces";
 
 // We use this to create 12 monthly objects for the chart.
-const Months = [
+const months : string[] = [
   "Jan",
   "Feb",
   "Mar",
@@ -39,17 +40,17 @@ const Transactions = () => {
   const [isAddClicked, setIsAddClicked] = useState<boolean>(false);
 
   //if key "allUserIncomeRecords" exists, it returns saved string, else it uses string "[]", and then it converts string "[]" into empty array [] using JSON.parse
-  const [allUserIncomeRecords, setAllUserIncomeRecords] = useState<any[]>(
+  const [allUserIncomeRecords, setAllUserIncomeRecords] = useState<IIncomeRecord[]>(
     JSON.parse(localStorage.getItem("allUserIncomeRecords") || "[]"),
   );
 
   //if key "allUserExpenseRecords" exists, it returns saved string, else it uses string "[]", and then it converts string "[]" into empty array [] using JSON.parse
-  const [allUserExpenseRecords, setAllUserExpenseRecords] = useState<any[]>(
+  const [allUserExpenseRecords, setAllUserExpenseRecords] = useState<IExpenseRecord[]>(
     JSON.parse(localStorage.getItem("allUserExpenseRecords") || "[]"),
   );
 
   //if key "allRecords" exists, it returns saved string, else it uses string "[]", and then it converts string "[]" into empty array [] using JSON.parse
-  const [allRecords, setAllRecords] = useState<any[]>(
+  const [allRecords, setAllRecords] = useState<ITransactionRecord[]>(
     JSON.parse(localStorage.getItem("allRecords") || "[]"),
   );
 
@@ -58,7 +59,7 @@ const Transactions = () => {
 
   // Create an array of objects, with one object for each month.
   // Each month's Income, Balance and Expense are initially set to 0.
-  const rows = Months.map((month) => ({
+  const rows = months.map((month) => ({
     month,
     Income: 0,
     Expense: 0,
@@ -66,7 +67,7 @@ const Transactions = () => {
   }));
 
   // Loop through allRecords (income and expense record)
-  allRecords.forEach((record) => {
+  allRecords.forEach((record:ITransactionRecord) => {
     // Convert the record's date string into a JavaScript Date object
     const date = new Date(record.date);
 
@@ -83,12 +84,12 @@ const Transactions = () => {
 
     // If the record is an income, add its amount to that month's total income.
     if (category === "income") {
-      row.Income += Number(record.amount);
+      row.Income += record.amount;
     }
 
     // If the record is an expense, add its amount to that month's total expense.
     if (category === "expense"){
-      row.Expense += Number(record.amount);
+      row.Expense += record.amount;
     } 
 
     // balance = income - expense
@@ -96,7 +97,7 @@ const Transactions = () => {
   });
 
   // Stores the selected record (useful when edit button is clicked), null means no record is selected.
-  const [selectedRecord, setSelectedRecord] = useState<any>(null);
+  const [selectedRecord, setSelectedRecord] = useState<ITransactionRecord | null>(null);
 
   const handleAddButton = () => {
     setIsOverlayOpen(!isOverlayOpen);
@@ -106,12 +107,12 @@ const Transactions = () => {
     setSelectedRecord(null);
   };
 
-  const handleUpdateButton = (index: any) => {
+  const handleUpdateButton = (index: number) => {
     setIsOverlayOpen(!isOverlayOpen);
     setIsAddClicked(false);
 
     //selectedItem : stores edited data for selected item, so it can be shown on "AddUpdateRecord" overlay
-    const selectedItem = {
+    const selectedItem : ITransactionRecord = {
       id: allRecords[index].id,
       category: allRecords[index].category,
       title: allRecords[index].title,
@@ -178,6 +179,11 @@ const Transactions = () => {
     }
   }
 
+  const formatDate = (date: string) => {
+    const [year, month, day] = date.split("-");
+    return `${day}-${month}-${year}`;
+  };
+
   return (
     <div className="min-h-screen px-2 py-2 md:px-4 md:py-4 xl:px-6 xl:py-6 2xl:px-8 2xl:py-8">
       {/* check for data in allRecords, if it's empty, show NoTransationRecord page else show Income page */}
@@ -205,7 +211,7 @@ const Transactions = () => {
                 />
               </button>
 
-              <span className="px-1.5 border-3 border-blue-900 rounded-full bg-blue-50">
+              <span className="flex text-center px-1.5 border-3 border-blue-900 rounded-full bg-blue-50">
                 {allRecords.length} transactions
               </span>
             </div>
@@ -224,7 +230,7 @@ const Transactions = () => {
             </thead>
 
             <tbody>
-              {allRecords.map((record, index) => {
+              {allRecords.map((record : ITransactionRecord, index:number) => {
                 return (
                   <tr key={record.id}>
                     <td className="border-3 border-blue-900">
@@ -241,19 +247,19 @@ const Transactions = () => {
                             <span className="text-green-500 font-bold text-xl sm:text-2xl">
                               +
                             </span>
-                            <span>₹ {Number(record.amount).toLocaleString("en-IN")}</span>
+                            <span>₹ {record.amount.toLocaleString("en-IN")}</span>
                           </>
                         ) : (
                           <>
                             <span className="text-red-500 font-bold text-xl sm:text-2xl">
                               -
                             </span>
-                            <span>₹ {Number(record.amount).toLocaleString("en-IN")}</span>
+                            <span>₹ {record.amount.toLocaleString("en-IN")}</span>
                           </>
                         )}
                       </div>
                     </td>
-                    <td className="border-3 border-blue-900">{record.date}</td>
+                    <td className="border-3 border-blue-900">{formatDate(record.date)}</td>
                     <td className="border-3 border-blue-900">
                       <div className="flex flex-col sm:flex-row sm:justify-evenly w-full items-center justify-center gap-1 p-1">
                         <button

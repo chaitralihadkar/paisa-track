@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useState, type ChangeEvent } from "react";
 import { Link } from "react-router-dom";
 import { v4 as uuidv4 } from "uuid";
 import SignUpSuccess from "../components/SignUpSuccess";
+import type { IUserCredentials } from "../components/Interfaces";
 
 const SignUp = () => {
 
@@ -22,29 +23,29 @@ const SignUp = () => {
   const [isSignUp, setIsSignUp] = useState<boolean>(false);
 
   //if key "userCredentials" exists, it returns saved string, else it uses string "[]", and then it converts string "[]" into empty array [] using JSON.parse
-  const [userCredentials, setUserCredentials] = useState<any[]>(() => {
+  const [userCredentials, setUserCredentials] = useState<IUserCredentials[]>(() => {
     return JSON.parse(localStorage.getItem("userCredentials") || "[]");
   });
 
-  const handleUserNameChange = (event: any) => {
+  const handleUserNameChange = (event: ChangeEvent<HTMLInputElement>) => {
     setUserName(event.target.value);
     setAnyEmptyInputFields(false);
     setEnteredInvalidCredentials(false);
   };
 
-  const handleUserEmailChange = (event: any) => {
+  const handleUserEmailChange = (event: ChangeEvent<HTMLInputElement>) => {
     setUserEmail(event.target.value);
     setAnyEmptyInputFields(false);
     setEnteredInvalidCredentials(false);
   };
 
-  const handleUserPasswordChange = (event: any) => {
+  const handleUserPasswordChange = (event: ChangeEvent<HTMLInputElement>) => {
     setUserPassword(event.target.value);
     setAnyEmptyInputFields(false);
     setEnteredInvalidCredentials(false);
   };
 
-  const handleConfirmUserPasswordChange = (event: any) => {
+  const handleConfirmUserPasswordChange = (event: ChangeEvent<HTMLInputElement>) => {
     setConfirmUserPassword(event.target.value);
     setAnyEmptyInputFields(false);
     setEnteredInvalidCredentials(false);

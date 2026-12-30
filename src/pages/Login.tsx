@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useState, type ChangeEvent } from "react";
 import { Link } from "react-router-dom";
 import LoginSuccess from "../components/LoginSuccess";
+import type { IUserCredentials } from "../components/Interfaces";
 
 const Login = () => {
   const [userEmail, setUserEmail] = useState<string>("");
@@ -17,13 +18,13 @@ const Login = () => {
 
   const [isLogin, setIsLogin] = useState<boolean>(false);
 
-  const handleUserEmailChange = (event: any) => {
+  const handleUserEmailChange = (event: ChangeEvent<HTMLInputElement>) => {
     setUserEmail(event.target.value);
     setAnyEmptyInputFields(false);
     setEnteredInvalidCredentials(false);
   };
 
-  const handleUserPasswordChange = (event: any) => {
+  const handleUserPasswordChange = (event: ChangeEvent<HTMLInputElement>) => {
     setUserPassword(event.target.value);
     setAnyEmptyInputFields(false);
     setEnteredInvalidCredentials(false);
@@ -32,7 +33,7 @@ const Login = () => {
   const handleSubmit = () => {
 
     //if key "userCredentials" exists, it returns saved string, else it uses string "[]", and then it converts string "[]" into empty array [] using JSON.parse
-    const getUserCredentials = JSON.parse(
+    const getUserCredentials: IUserCredentials[] = JSON.parse(
       localStorage.getItem("userCredentials") || "[]",
     );
 
@@ -44,7 +45,7 @@ const Login = () => {
 
     //if localStorage is not empty
     else {
-      getUserCredentials.map((userCredentials: any) => {
+      getUserCredentials.map((userCredentials: IUserCredentials) => {
         //if there are any empty input fields (userEmail and userPassword)
         if (userEmail === "" || userPassword === "") {
           setAnyEmptyInputFields(true);

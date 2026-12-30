@@ -1,7 +1,8 @@
 import { useState } from "react";
 import AddUpdateTransaction from "../components/AddUpdateTransaction";
+import type { INoTransactionRecord } from "../components/Interfaces";
 
-const NoTransactionRecord = ({allRecords, setAllRecords, allUserIncomeRecords, setAllUserIncomeRecords, allUserExpenseRecords, setAllUserExpenseRecords}) => {
+const NoTransactionRecord = ({allRecords, setAllRecords, allUserIncomeRecords, setAllUserIncomeRecords, allUserExpenseRecords, setAllUserExpenseRecords}:INoTransactionRecord) => {
 
     const [isOverlayOpen, setIsOverlayOpen] = useState<boolean>(false);
     const [isAddClicked, setIsAddClicked] = useState<boolean>(false);

@@ -2,9 +2,10 @@ import { useState } from "react";
 import AddUpdateIncome from "../components/AddUpdateIncome";
 import NoIncomeRecord from "./NoIncomeRecord";
 import { BarChart } from "@mui/x-charts/BarChart";
+import type { IIncomeRecord, ITransactionRecord } from "../components/Interfaces";
 
 // We use this to create 12 monthly objects for the chart.
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sept", "Oct", "Nov", "Dec"];
+const months : string[] = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sept", "Oct", "Nov", "Dec"];
 
 // Function that formats the amount in Indian currency format (₹ 50,000), replacing null/undefined with 0.
 const valueFormatter = (value: number | null) =>
@@ -16,16 +17,16 @@ const Income = () => {
   const [isAddClicked, setIsAddClicked] = useState<boolean>(false);
 
   //if key "allUserIncomeRecords" exists, it returns saved string, else it uses string "[]", and then it converts string "[]" into empty array [] using JSON.parse
-  const [allUserIncomeRecords, setAllUserIncomeRecords] = useState<any[]>(JSON.parse(localStorage.getItem("allUserIncomeRecords") || "[]"));
+  const [allUserIncomeRecords, setAllUserIncomeRecords] = useState<IIncomeRecord[]>(JSON.parse(localStorage.getItem("allUserIncomeRecords") || "[]"));
 
-  const [allRecords, setAllRecords] = useState<any[]>(JSON.parse(localStorage.getItem("allRecords") || "[]"));
+  const [allRecords, setAllRecords] = useState<ITransactionRecord[]>(JSON.parse(localStorage.getItem("allRecords") || "[]"));
 
   // Stores the current year.
   const year = new Date().getFullYear();
 
   // Create an array of objects, with one object for each month.
   // Each month's Income, Balance and Expense are initially set to 0.
-  const rows = MONTHS.map((month) => ({
+  const rows= months.map((month) => ({
     month,
     Income: 0,
     Balance: 0,
@@ -33,7 +34,7 @@ const Income = () => {
   }));
 
   // Loop through allRecords (income and expense record)
-  allRecords.forEach((record) => {
+  allRecords.forEach((record: ITransactionRecord) => {
 
     // Convert the record's date string into a JavaScript Date object
     const date = new Date(record.date);
@@ -64,7 +65,7 @@ const Income = () => {
   });
 
   // Stores the selected income record (useful when edit button is clicked), null means no record is selected.
-  const [selectedIncomeRecord, setSelectedIncomeRecord] = useState<any>(null);
+  const [selectedIncomeRecord, setSelectedIncomeRecord] = useState<IIncomeRecord | null>(null);
 
   const handleAddButton = () => {
     setIsAddClicked(true);
@@ -78,7 +79,7 @@ const Income = () => {
     setIsAddClicked(false);
 
     //selectedItem : stores edited data for selected item, so it can be shown on "AddUpdateIncomeRecord" overlay
-    const selectedItem = {
+    const selectedItem : IIncomeRecord = {
       id: allUserIncomeRecords[index].id,
       category: "Income",
       title: allUserIncomeRecords[index].title,
@@ -138,6 +139,8 @@ const Income = () => {
       {allUserIncomeRecords.length === 0 ? (
         // Passes income records and their state update function to NoIncomeRecord component using props (Parent-to-Child communication)
         <NoIncomeRecord
+          allRecords={allRecords}
+          setAllRecords={setAllRecords}
           allUserIncomeRecords={allUserIncomeRecords}
           setAllUserIncomeRecords={setAllUserIncomeRecords}
         />
@@ -174,7 +177,7 @@ const Income = () => {
             </thead>
 
             <tbody>
-              {allUserIncomeRecords.map((incomeRecord: any, index: number) => {
+              {allUserIncomeRecords.map((incomeRecord: IIncomeRecord, index: number) => {
                 return (
                   <tr key={incomeRecord.id}>
                     <td className="border-3 border-blue-900">
@@ -283,6 +286,8 @@ const Income = () => {
             allUserIncomeRecords={allUserIncomeRecords}
             setAllUserIncomeRecords={setAllUserIncomeRecords}
             selectedIncomeRecord={selectedIncomeRecord}
+            allRecords={allRecords}
+            setAllRecords={setAllRecords}
           />
         </div>
       )}

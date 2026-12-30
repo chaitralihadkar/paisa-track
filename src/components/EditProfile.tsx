@@ -1,4 +1,6 @@
-const EditProfile = ({isEditProfileOpen,setIsEditProfileOpen}) => {
+import type { IEditProfile } from "./Interfaces";
+
+const EditProfile = ({isEditProfileOpen,setIsEditProfileOpen}: IEditProfile) => {
 
   return (
     <div className="w-screen h-screen flex flex-col items-center justify-center">

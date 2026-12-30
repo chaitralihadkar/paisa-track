@@ -1,10 +1,4 @@
-import React, { useState } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import EditProfile from "./EditProfile";
-
 const Profile = () => {
-
-    const navigate = useNavigate();
 
   return (
     <div className="w-screen h-screen flex flex-col items-center justify-center">

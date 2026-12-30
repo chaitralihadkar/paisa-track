@@ -1,5 +1,5 @@
 import { BarChart } from "@mui/x-charts/BarChart";
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ChangeEvent } from "react";
 
 // Defines the structure of a transaction object.
 // Every transaction must have category, amount and date.
@@ -10,7 +10,7 @@ export type Transaction = {
 };
 
 // We use this to create 12 monthly objects for the chart.
-const Months = [
+const months : string[] = [
   "Jan",
   "Feb",
   "Mar",
@@ -123,16 +123,16 @@ const Reports = () => {
 
   // Stores the currently selected year.
   // Initially, the current year is selected.
-  const [year, setYear] = useState(new Date().getFullYear());
+  const [year, setYear] = useState<number>(new Date().getFullYear());
 
   // Gets unique years from transactions and sorts them newest first
   // useMemo prevents recalculation unless the transactions array changes.
   const years = useMemo(() => {
     // Gets the current year
-    const currentYear = new Date().getFullYear();
+    const currentYear : number = new Date().getFullYear();
 
     // Extracts the year from each transaction date, map() returns a new array containing only years.
-    const transactionYears = transactions.map((transaction) =>
+    const transactionYears : number[] = transactions.map((transaction) =>
       new Date(transaction.date).getFullYear(),
     );
 
@@ -147,7 +147,7 @@ const Reports = () => {
   const dataset = useMemo(() => {
 
     // Creates 12 monthly objects with initial values of 0
-    const rows = Months.map((month) => ({
+    const rows = months.map((month) => ({
       month,
       "Total Balance": 0,
       Income: 0,
@@ -185,7 +185,7 @@ const Reports = () => {
     return rows;
   }, [transactions, year]); // Recalculates when transactions or selected year changes
 
-  const handleYearChange = (event) => {
+  const handleYearChange = (event: ChangeEvent<HTMLSelectElement>) => {
     // Updates the year when the user selects another option.
     // Number() converts the dropdown value from string to number.
     setYear(Number(event.target.value))

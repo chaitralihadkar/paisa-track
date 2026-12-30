@@ -1,7 +1,8 @@
 import { useState } from "react";
 import AddUpdateExpense from "../components/AddUpdateExpense";
+import type { INoExpenseRecord } from "../components/Interfaces";
 
-const NoExpenseRecord = ({allUserExpenseRecords, setAllUserExpenseRecords}) => {
+const NoExpenseRecord = ({allUserExpenseRecords, setAllUserExpenseRecords, allRecords, setAllRecords} : INoExpenseRecord) => {
 
     const [isOverlayOpen, setIsOverlayOpen] = useState<boolean>(false);
     const [isAddClicked, setIsAddClicked] = useState<boolean>(false);
@@ -31,7 +32,9 @@ const NoExpenseRecord = ({allUserExpenseRecords, setAllUserExpenseRecords}) => {
 
           {isOverlayOpen && (
             <div className="fixed bg-black/50 top-0 bottom-0 left-0 right-0">
-              <AddUpdateExpense isOverlayOpen={isOverlayOpen} setIsOverlayOpen={setIsOverlayOpen} isAddClicked={isAddClicked} setAllUserExpenseRecords={setAllUserExpenseRecords} allUserExpenseRecords={allUserExpenseRecords} selectedExpenseRecord={null}/>
+              <AddUpdateExpense isOverlayOpen={isOverlayOpen} setIsOverlayOpen={setIsOverlayOpen} isAddClicked={isAddClicked} setAllUserExpenseRecords={setAllUserExpenseRecords} allUserExpenseRecords={allUserExpenseRecords} selectedExpenseRecord={null}
+              allRecords={allRecords}
+              setAllRecords={setAllRecords}/>
             </div>
             
           )}

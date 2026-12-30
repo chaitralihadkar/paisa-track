@@ -1,7 +1,8 @@
 import { useState } from "react";
 import AddUpdateIncome from "../components/AddUpdateIncome";
+import type { INoIncomeRecord } from "../components/Interfaces";
 
-const NoIncomeRecord = ({allUserIncomeRecords, setAllUserIncomeRecords}) => {
+const NoIncomeRecord = ({allUserIncomeRecords, setAllUserIncomeRecords, allRecords, setAllRecords}:INoIncomeRecord) => {
 
     const [isOverlayOpen, setIsOverlayOpen] = useState<boolean>(false);
     const [isAddClicked, setIsAddClicked] = useState<boolean>(false);
@@ -29,7 +30,8 @@ const NoIncomeRecord = ({allUserIncomeRecords, setAllUserIncomeRecords}) => {
 
           {isOverlayOpen && (
             <div className="fixed bg-black/50 top-0 bottom-0 left-0 right-0">
-              <AddUpdateIncome isOverlayOpen={isOverlayOpen} setIsOverlayOpen={setIsOverlayOpen} isAddClicked={isAddClicked} setAllUserIncomeRecords={setAllUserIncomeRecords} allUserIncomeRecords={allUserIncomeRecords} selectedIncomeRecord={null}/>
+              <AddUpdateIncome isOverlayOpen={isOverlayOpen} setIsOverlayOpen={setIsOverlayOpen} 
+              allRecords={allRecords} setAllRecords={setAllRecords} isAddClicked={isAddClicked} setAllUserIncomeRecords={setAllUserIncomeRecords} allUserIncomeRecords={allUserIncomeRecords} selectedIncomeRecord={null}/>
             </div>
             
           )}
