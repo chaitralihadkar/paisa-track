@@ -88,3 +88,24 @@ export interface IEditProfile {
   isEditProfileOpen: boolean,
   setIsEditProfileOpen: Dispatch<SetStateAction<boolean>>,
 }
+
+export interface ISeriesConfig{
+  dataKey: string,
+  label:string,
+  valueFormatter: (value: number | null) => string;
+  color: string,
+}
+
+export interface IReports{
+  title: string,
+  subtitle: string,
+  series: ISeriesConfig[],
+  width: number,
+}
+
+export type IMonthRow = {
+  month: string,
+  "Total Balance" : number,
+  Income: number,
+  Expense: number,
+}

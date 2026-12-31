@@ -1,5 +1,6 @@
 import { BarChart } from "@mui/x-charts/BarChart";
 import { useMemo, useState, type ChangeEvent } from "react";
+import type { IMonthRow, IReports, ISeriesConfig } from "../components/Interfaces";
 
 // Defines the structure of a transaction object.
 // Every transaction must have category, amount and date.
@@ -53,7 +54,7 @@ const chartSetting = {
 };
 
 // Configuration for the Total Balance bars.
-const balance = {
+const balance : ISeriesConfig = {
   dataKey: "Total Balance",
   label: "Total Balance",
   valueFormatter,
@@ -61,7 +62,7 @@ const balance = {
 };
 
 // Configuration for the Income bars.
-const income = {
+const income : ISeriesConfig = {
   dataKey: "Income",
   label: "Income",
   valueFormatter,
@@ -69,7 +70,7 @@ const income = {
 };
 
 // Configuration for the Expense bars.
-const expense = {
+const expense : ISeriesConfig = {
   dataKey: "Expense",
   label: "Expense",
   valueFormatter,
@@ -80,7 +81,7 @@ const expense = {
 // Stores the configuration of all three reports.
 // Each object tells us the title, subtitle, series and width.
 // reduces repeated code for each object (Transaction, Income, Expense)
-const reports = [
+const reports : IReports[] = [
   {
     title: "Transaction Report",
     subtitle: "Balance - Transaction",
@@ -144,10 +145,10 @@ const Reports = () => {
 
   // Calculates monthly Income, Expense and Balance for the selected year
   // useMemo prevents recalculation unless the transactions and year array changes
-  const dataset = useMemo(() => {
+  const dataset = useMemo<IMonthRow[]>(() => {
 
     // Creates 12 monthly objects with initial values of 0
-    const rows = months.map((month) => ({
+    const rows : IMonthRow[] = months.map((month) => ({
       month,
       "Total Balance": 0,
       Income: 0,
@@ -198,7 +199,7 @@ const Reports = () => {
       <label className="flex items-center gap-2">
         Year
         <select
-          className="border-2 border-e-blue-900 rounded-lg bg-blue-50 px-2 py-1"
+          className="border-2 border-blue-900 rounded-lg bg-blue-50 px-2 py-1"
           value={year}
           onChange={handleYearChange}
         >
